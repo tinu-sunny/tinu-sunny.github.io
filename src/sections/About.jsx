@@ -197,7 +197,7 @@ export const About = ({ onOpenResume }) => {
               {/* Background mountain / vista effect matching Panel 3 */}
               <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-cyan-500/20">
                 <img
-                  src="/assets/tinu_sunny_original.jpg"
+                  src="./assets/tinu_sunny_original.jpg"
                   alt="Tinu Sunny"
                   className="w-full h-full object-cover object-center filter brightness-90 contrast-110"
                 />

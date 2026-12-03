@@ -232,8 +232,8 @@ export const TinuAILauncher = ({ isOpen, onToggle, isModalOpen = false, isThinki
               isGreeting={showPrompt}
               isThinking={isThinking}
               facingLeft={facingLeft}
-              avatarImage="/assets/tinu_digital_avatar.jpg"
-              modelUrl="/assets/tinu_avatar.glb"
+              avatarImage="./assets/tinu_digital_avatar.jpg"
+              modelUrl="./assets/tinu_avatar.glb"
             />
 
             {/* Micro status label below */}

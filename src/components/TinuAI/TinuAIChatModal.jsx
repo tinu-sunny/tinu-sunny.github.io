@@ -209,7 +209,7 @@ export const TinuAIChatModal = ({
         <div className="shrink-0 relative px-4 py-3.5 border-b border-cyan-500/20 bg-gradient-to-r from-[#051129] via-[#040d21] to-[#030914] flex items-center justify-between select-none">
           <div className="flex items-center gap-2.5">
             <div className="relative w-9 h-9 rounded-xl overflow-hidden bg-cyan-950/80 border border-cyan-400/50 flex items-center justify-center text-cyan-300 shadow-[0_0_15px_rgba(0,240,255,0.3)]">
-              <TinuDigitalClone size={28} isHappy={true} avatarImage="/assets/tinu_digital_avatar.jpg" />
+              <TinuDigitalClone size={28} isHappy={true} avatarImage="./assets/tinu_digital_avatar.jpg" />
               <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-black animate-pulse" />
             </div>
 

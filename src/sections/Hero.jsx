@@ -214,7 +214,7 @@ export const Hero = ({ onExploreWork, onOpenResume }) => {
           >
             {/* The generated high-fidelity cinematic portrait */}
             <img
-              src="/assets/tinu_reference_photo.jpg"
+              src="./assets/tinu_reference_photo.jpg"
               alt="Tinu Sunny - Full-Stack Developer"
               className="w-full h-full object-cover object-top filter brightness-100 contrast-105 group-hover:scale-103 transition-transform duration-700"
             />
