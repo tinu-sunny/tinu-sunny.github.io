@@ -5,7 +5,7 @@ export const projectsData = [
     tagline: "Track your expenses and manage salary smartly with real-time financial insights.",
     category: "Full Stack",
     featured: true,
-    image: "./assets/portfolio_design_reference.jpg", // Graceful fallback / screenshot
+    image: "/assets/portfolio_design_reference.jpg", // Graceful fallback / screenshot
     technologies: ["React", "Node.js", "Express", "MongoDB", "Material UI"],
     overview: "A personal finance management web application designed to help users track monthly income, categorize daily expenditures, and gain predictive savings advice through visual dashboards.",
     problem: "Most individuals struggle to visualize cash flow leaks and stay disciplined with budgets without tedious manual spreadsheet entries.",

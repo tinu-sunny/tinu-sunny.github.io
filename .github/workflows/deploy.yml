@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - Frontend
-      - master
-      - main
   workflow_dispatch:
 
 permissions:
@@ -35,11 +33,16 @@ jobs:
 
       - name: Build production bundle
         env:
-          VITE_EMAILJS_SERVICE_ID: ${{ secrets.VITE_EMAILJS_SERVICE_ID }}
-          VITE_EMAILJS_TEMPLATE_ID: ${{ secrets.VITE_EMAILJS_TEMPLATE_ID }}
-          VITE_EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY }}
-          VITE_EMAILJS_TO_EMAIL: ${{ secrets.VITE_EMAILJS_TO_EMAIL }}
-        run: npm run build
+          SECRET_EMAILJS_SERVICE_ID: ${{ secrets.VITE_EMAILJS_SERVICE_ID }}
+          SECRET_EMAILJS_TEMPLATE_ID: ${{ secrets.VITE_EMAILJS_TEMPLATE_ID }}
+          SECRET_EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY }}
+          SECRET_EMAILJS_TO_EMAIL: ${{ secrets.VITE_EMAILJS_TO_EMAIL }}
+        run: |
+          if [ -n "$SECRET_EMAILJS_SERVICE_ID" ]; then export VITE_EMAILJS_SERVICE_ID="$SECRET_EMAILJS_SERVICE_ID"; fi
+          if [ -n "$SECRET_EMAILJS_TEMPLATE_ID" ]; then export VITE_EMAILJS_TEMPLATE_ID="$SECRET_EMAILJS_TEMPLATE_ID"; fi
+          if [ -n "$SECRET_EMAILJS_PUBLIC_KEY" ]; then export VITE_EMAILJS_PUBLIC_KEY="$SECRET_EMAILJS_PUBLIC_KEY"; fi
+          if [ -n "$SECRET_EMAILJS_TO_EMAIL" ]; then export VITE_EMAILJS_TO_EMAIL="$SECRET_EMAILJS_TO_EMAIL"; fi
+          npm run build
 
       - name: Add .nojekyll to dist
         run: touch dist/.nojekyll

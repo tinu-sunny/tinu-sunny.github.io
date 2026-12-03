@@ -17,7 +17,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
  * - Graceful fallback to static 2D avatar on error or WebGL context loss.
  */
 export const TinuModelViewer3D = ({
-  modelPath = './assets/tinu_avatar.glb',
+  modelPath = '/assets/tinu_avatar.glb',
   isWalking = false,
   isGreeting = false,
   isThinking = false,

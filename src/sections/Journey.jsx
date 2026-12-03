@@ -41,7 +41,7 @@ export const Journey = () => {
         className="absolute inset-0 pointer-events-none -z-10 opacity-25 scale-105"
       >
         <img
-          src="./assets/journey_highway.jpg"
+          src="/assets/journey_highway.jpg"
           alt="Future Highway"
           className="w-full h-full object-cover object-bottom"
         />

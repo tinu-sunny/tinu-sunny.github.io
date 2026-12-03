@@ -122,7 +122,7 @@ export const ResumeModal = ({ onClose }) => {
               <span>Print</span>
             </button>
             <a
-              href="./assets/tinu__Sunny.pdf"
+              href="/assets/tinu__Sunny.pdf"
               download="Tinu_Sunny_Resume.pdf"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-heading text-xs font-bold uppercase tracking-wider bg-cyan-400 hover:bg-cyan-300 text-black shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all cursor-pointer"
               title="Download Resume PDF"
@@ -156,7 +156,7 @@ export const ResumeModal = ({ onClose }) => {
             <div className="w-full h-full min-h-[480px] rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-950 flex flex-col relative shadow-[0_0_30px_rgba(0,0,0,0.8)]">
               <iframe
                 id="resume-pdf-frame"
-                src="./assets/tinu__Sunny.pdf#toolbar=1&view=FitH"
+                src="/assets/tinu__Sunny.pdf#toolbar=1&view=FitH"
                 title="Tinu Sunny CV"
                 className="w-full h-full min-h-[480px] border-0 rounded-2xl bg-slate-900"
               />
@@ -167,7 +167,7 @@ export const ResumeModal = ({ onClose }) => {
               {/* Profile Card */}
               <div className="p-6 rounded-2xl bg-slate-900/60 border border-cyan-500/20 flex flex-col sm:flex-row items-center gap-6">
                 <img
-                  src="./assets/tinu_sunny_hero.jpg"
+                  src="/assets/tinu_sunny_hero.jpg"
                   alt="Tinu Sunny"
                   className="w-24 h-24 rounded-2xl object-cover object-top border border-cyan-500/40 shadow-[0_0_15px_rgba(0,240,255,0.3)]"
                 />
