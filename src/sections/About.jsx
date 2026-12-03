@@ -85,29 +85,8 @@ export const About = ({ onOpenResume }) => {
             {/* Quick Info Grid */}
             <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2">
               {/* Education Card */}
-              <motion.div
-                whileHover={{ y: -3, borderColor: 'rgba(0, 240, 255, 0.45)' }}
-                className="glass-card p-5 rounded-2xl border border-cyan-500/20"
-              >
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="p-2 rounded-lg bg-cyan-950/70 border border-cyan-500/30 text-cyan-400">
-                    <GraduationCap className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-mono text-cyan-400 uppercase tracking-wider">
-                      Education
-                    </h4>
-                    <p className="font-bold text-slate-100 text-sm sm:text-base">
-                      {profile.education.degree}
-                    </p>
-                  </div>
-                </div>
-                <p className="text-xs text-slate-400 font-mono">
-                  Graduated {profile.education.graduationYear} • {profile.education.institution}
-                </p>
-              </motion.div>
 
-              {/* Experience Card */}
+               {/* Experience Card */}
               <motion.div
                 whileHover={{ y: -3, borderColor: 'rgba(0, 240, 255, 0.45)' }}
                 className="glass-card p-5 rounded-2xl border border-cyan-500/20"
@@ -129,9 +108,36 @@ export const About = ({ onOpenResume }) => {
                   {profile.currentRole.title} • {profile.currentRole.period}
                 </p>
               </motion.div>
+              
+              <motion.div
+                whileHover={{ y: -3, borderColor: 'rgba(0, 240, 255, 0.45)' }}
+                className="glass-card p-5 rounded-2xl border border-cyan-500/20"
+              >
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="p-2 rounded-lg bg-cyan-950/70 border border-cyan-500/30 text-cyan-400">
+                    <GraduationCap className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-mono text-cyan-400 uppercase tracking-wider">
+                      Education
+                    </h4>
+                    <p className="font-bold text-slate-100 text-sm sm:text-base">
+                      {profile.education.degree}
+                    </p>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-400 font-mono">
+                  Graduated {profile.education.graduationYear} • {profile.education.institution}
+                </p>
+              </motion.div>
             </motion.div>
 
             {/* 4 Core Traits matching Panel 3 with Staggered Motion */}
+           <motion.div variants={itemVariants}>
+           <h3 className='text-lg font-bold text-cyan-400 uppercase tracking-wider'>
+            Skills
+           </h3>
+           </motion.div>
             <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               {profile.about.traits.map((trait) => {
                 const IconComponent = traitIcons[trait.id] || CheckCircle2;

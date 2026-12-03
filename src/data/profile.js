@@ -25,7 +25,7 @@ export const profile = {
     },
     {
       id: "plus-two",
-      degree: "Higher Secondary (+1 & +2)",
+      degree: "Higher Secondary",
       fieldOfStudy: "Computer Science",
       institution: "Government Higher Secondary School (GHSS) Thevannoor",
       location: "Kollam, Kerala, India",

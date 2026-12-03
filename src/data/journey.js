@@ -10,7 +10,7 @@ export const journeyData = [
   },
   {
     year: "2019 – 2021",
-    title: "Higher Secondary (+1 & +2)",
+    title: "Higher Secondary",
     subtitle: "GHSS Thevannoor, Kollam",
     description: "Specialized in Computer Science stream, discovering passion for computer systems, programming logic, and algorithm basics.",
     highlight: "Higher Secondary (Computer Science)",
