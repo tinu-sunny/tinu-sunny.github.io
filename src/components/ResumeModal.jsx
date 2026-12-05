@@ -168,7 +168,9 @@ export const ResumeModal = ({ onClose }) => {
               <div className="p-6 rounded-2xl bg-slate-900/60 border border-cyan-500/20 flex flex-col sm:flex-row items-center gap-6">
                 <img
                   src="/assets/tinu_sunny_hero.jpg"
-                  alt="Tinu Sunny"
+                  alt="Tinu Sunny — MERN Full-Stack Developer"
+                  loading="lazy"
+                  decoding="async"
                   className="w-24 h-24 rounded-2xl object-cover object-top border border-cyan-500/40 shadow-[0_0_15px_rgba(0,240,255,0.3)]"
                 />
                 <div>

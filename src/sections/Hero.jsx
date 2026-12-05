@@ -82,19 +82,19 @@ export const Hero = ({ onExploreWork, onOpenResume }) => {
           {/* Large Hero Title */}
           <motion.h1
             variants={itemVariants}
-            className="font-heading text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-4 leading-none"
+            className="font-heading text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-4 leading-none uppercase"
           >
             <span className="block text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-cyan-300 drop-shadow-[0_0_30px_rgba(0,240,255,0.35)]">
-              {profile.name}
+              Tinu Sunny
             </span>
           </motion.h1>
 
-          <motion.div
+          <motion.p
             variants={itemVariants}
             className="font-heading text-lg sm:text-2xl text-cyan-400 font-medium tracking-wide mb-6"
           >
             MERN FULL-STACK DEVELOPER
-          </motion.div>
+          </motion.p>
 
           <motion.p
             variants={itemVariants}
@@ -215,7 +215,9 @@ export const Hero = ({ onExploreWork, onOpenResume }) => {
             {/* The generated high-fidelity cinematic portrait */}
             <img
               src="/assets/tinu_reference_photo.jpg"
-              alt="Tinu Sunny - Full-Stack Developer"
+              alt="Tinu Sunny — MERN Stack Full-Stack Developer portrait"
+              decoding="async"
+              fetchPriority="high"
               className="w-full h-full object-cover object-top filter brightness-100 contrast-105 group-hover:scale-103 transition-transform duration-700"
             />
 

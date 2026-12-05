@@ -42,7 +42,9 @@ export const Journey = () => {
       >
         <img
           src="/assets/journey_highway.jpg"
-          alt="Future Highway"
+          alt="Futuristic highway backdrop representing Tinu Sunny's software engineering career journey"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover object-bottom"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#030712] via-[#030712]/90 to-[#030712]"></div>

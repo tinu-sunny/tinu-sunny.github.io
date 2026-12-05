@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 
@@ -8,13 +8,22 @@ import { Skills } from './sections/Skills';
 import { Projects } from './sections/Projects';
 import { Journey } from './sections/Journey';
 import { LearningLab } from './sections/LearningLab';
-import { Achievements } from './sections/Achievements';
 import { Blog } from './sections/Blog';
 import { Contact } from './sections/Contact';
 import { Footer } from './components/Footer';
-import { ProjectModal } from './components/ProjectModal';
-import { ResumeModal } from './components/ResumeModal';
-import { TinuAILauncher, TinuAIChatModal } from './components/TinuAI';
+import { TinuAILauncher } from './components/TinuAI/TinuAILauncher';
+
+const ProjectModal = lazy(() =>
+  import('./components/ProjectModal').then((m) => ({ default: m.ProjectModal }))
+);
+const ResumeModal = lazy(() =>
+  import('./components/ResumeModal').then((m) => ({ default: m.ResumeModal }))
+);
+const TinuAIChatModal = lazy(() =>
+  import('./components/TinuAI/TinuAIChatModal').then((m) => ({
+    default: m.TinuAIChatModal,
+  }))
+);
 
 export function App() {
   const [selectedProject, setSelectedProject] = useState(null);
@@ -34,7 +43,7 @@ export function App() {
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -92,21 +101,25 @@ export function App() {
       <Footer />
 
       {/* Project Detail Modal (Section 6) */}
-      <AnimatePresence>
-        {selectedProject && (
-          <ProjectModal
-            project={selectedProject}
-            onClose={() => setSelectedProject(null)}
-          />
-        )}
-      </AnimatePresence>
+      <Suspense fallback={null}>
+        <AnimatePresence>
+          {selectedProject && (
+            <ProjectModal
+              project={selectedProject}
+              onClose={() => setSelectedProject(null)}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
 
       {/* Resume Modal (Section 11) */}
-      <AnimatePresence>
-        {resumeOpen && (
-          <ResumeModal onClose={() => setResumeOpen(false)} />
-        )}
-      </AnimatePresence>
+      <Suspense fallback={null}>
+        <AnimatePresence>
+          {resumeOpen && (
+            <ResumeModal onClose={() => setResumeOpen(false)} />
+          )}
+        </AnimatePresence>
+      </Suspense>
 
       {/* Tinu AI Standalone Assistant (Phase 1 & 1.7) */}
       <TinuAILauncher
@@ -115,13 +128,15 @@ export function App() {
         isThinking={isAiThinking}
         onToggle={() => setAiChatOpen((prev) => !prev)}
       />
-      <TinuAIChatModal
-        isOpen={aiChatOpen}
-        onClose={() => setAiChatOpen(false)}
-        onOpenResume={() => setResumeOpen(true)}
-        onSelectProject={(project) => setSelectedProject(project)}
-        onThinkingChange={(thinking) => setIsAiThinking(thinking)}
-      />
+      <Suspense fallback={null}>
+        <TinuAIChatModal
+          isOpen={aiChatOpen}
+          onClose={() => setAiChatOpen(false)}
+          onOpenResume={() => setResumeOpen(true)}
+          onSelectProject={(project) => setSelectedProject(project)}
+          onThinkingChange={(thinking) => setIsAiThinking(thinking)}
+        />
+      </Suspense>
     </div>
   );
 }

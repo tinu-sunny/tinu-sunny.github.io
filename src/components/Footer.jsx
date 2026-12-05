@@ -1,3 +1,4 @@
+/* global __BUILD_DATE_IST__, __BUILD_ISO_IST__ */
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUp, Terminal, Heart } from 'lucide-react';
@@ -13,6 +14,10 @@ export const Footer = () => {
   };
 
   const currentYear = new Date().getFullYear();
+  const lastUpdated =
+    typeof __BUILD_DATE_IST__ !== 'undefined' ? __BUILD_DATE_IST__ : '06 December 2026';
+  const lastUpdatedIso =
+    typeof __BUILD_ISO_IST__ !== 'undefined' ? __BUILD_ISO_IST__ : '2026-12-06';
 
   return (
     <footer id="footer" className="relative bg-[#020617] border-t border-cyan-500/20 pt-16 pb-12 px-4 sm:px-6 lg:px-8 z-10 text-left overflow-hidden">
@@ -43,7 +48,7 @@ export const Footer = () => {
           </div>
 
           {/* Quick Nav Links */}
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-mono uppercase tracking-wider text-slate-400">
+          <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-mono uppercase tracking-wider text-slate-400">
             <a href="#hero" className="hover:text-cyan-400 transition-colors">Home</a>
             <a href="#about" className="hover:text-cyan-400 transition-colors">About</a>
             <a href="#skills" className="hover:text-cyan-400 transition-colors">Skills</a>
@@ -51,7 +56,7 @@ export const Footer = () => {
             <a href="#journey" className="hover:text-cyan-400 transition-colors">Journey</a>
             <a href="#lab" className="hover:text-cyan-400 transition-colors">Lab</a>
             <a href="#contact" className="hover:text-cyan-400 transition-colors">Contact</a>
-          </div>
+          </nav>
 
           {/* Back to top */}
           <div>
@@ -69,7 +74,13 @@ export const Footer = () => {
 
         {/* Bottom credits & social */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-500">
-          <p>© {currentYear} {profile.name}. All rights reserved.</p>
+          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3 text-center sm:text-left">
+            <p>© {currentYear} {profile.name}. All rights reserved.</p>
+            <span className="hidden sm:inline text-slate-700" aria-hidden="true">•</span>
+            <p className="text-slate-400">
+              Last Updated: <time dateTime={lastUpdatedIso}>{lastUpdated}</time>
+            </p>
+          </div>
 
           <div className="flex items-center gap-4">
             <motion.a

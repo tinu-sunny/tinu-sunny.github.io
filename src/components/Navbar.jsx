@@ -10,7 +10,7 @@ export const Navbar = ({ onOpenResume }) => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 40);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -54,7 +54,7 @@ export const Navbar = ({ onOpenResume }) => {
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1 bg-slate-900/40 backdrop-blur-md border border-cyan-500/15 rounded-full px-4 py-1.5 shadow-inner">
+          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1 bg-slate-900/40 backdrop-blur-md border border-cyan-500/15 rounded-full px-4 py-1.5 shadow-inner">
             {navLinks.map((link) => (
               <a
                 key={link.name}

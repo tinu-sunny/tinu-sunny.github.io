@@ -96,9 +96,9 @@ export const About = ({ onOpenResume }) => {
                     <Briefcase className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-mono text-cyan-400 uppercase tracking-wider">
+                    <h3 className="text-xs font-mono text-cyan-400 uppercase tracking-wider">
                       Experience
-                    </h4>
+                    </h3>
                     <p className="font-bold text-slate-100 text-sm sm:text-base">
                       {profile.currentRole.company}
                     </p>
@@ -118,9 +118,9 @@ export const About = ({ onOpenResume }) => {
                     <GraduationCap className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-mono text-cyan-400 uppercase tracking-wider">
+                    <h3 className="text-xs font-mono text-cyan-400 uppercase tracking-wider">
                       Education
-                    </h4>
+                    </h3>
                     <p className="font-bold text-slate-100 text-sm sm:text-base">
                       {profile.education.degree}
                     </p>
@@ -151,9 +151,9 @@ export const About = ({ onOpenResume }) => {
                       <IconComponent className="w-4 h-4" />
                     </div>
                     <div>
-                      <h5 className="font-semibold text-sm text-slate-200">
+                      <h4 className="font-semibold text-sm text-slate-200">
                         {trait.title}
-                      </h5>
+                      </h4>
                       <p className="text-xs text-slate-400">
                         {trait.desc}
                       </p>
@@ -198,7 +198,9 @@ export const About = ({ onOpenResume }) => {
               <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-cyan-500/20">
                 <img
                   src="/assets/tinu_sunny_original.jpg"
-                  alt="Tinu Sunny"
+                  alt="Tinu Sunny — MERN Stack Full-Stack Developer"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-center filter brightness-90 contrast-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent"></div>

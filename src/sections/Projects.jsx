@@ -143,9 +143,9 @@ export const Projects = ({ onSelectProject }) => {
                     <span className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 bg-cyan-950/80 px-2.5 py-1 rounded-md border border-cyan-500/30">
                       {project.category}
                     </span>
-                    <h4 className="font-heading text-lg font-bold text-white mt-2 group-hover:text-cyan-300 transition-colors">
+                    <h3 className="font-heading text-lg font-bold text-white mt-2 group-hover:text-cyan-300 transition-colors">
                       {project.title}
-                    </h4>
+                    </h3>
                   </div>
 
                   <div className="absolute top-3 right-3">
