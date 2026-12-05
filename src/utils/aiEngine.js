@@ -37,9 +37,10 @@ export function normalizeText(text) {
     normalized = normalized.replace(pattern, replacement);
   }
 
-  // 3. Strip punctuation
+  // 3. Strip ASCII & Unicode punctuation and decorative emojis
   normalized = normalized
-    .replace(/[.,\/#!$%\^&\*;:{}=\-_~()?"']/g, ' ')
+    .replace(/[.,\/#!$%\^&\*;:{}=\-_~()?"'¡¿।、。！？،؟]/g, ' ')
+    .replace(/\p{Extended_Pictographic}/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -168,6 +169,410 @@ function isProjectFollowupQuery(normalized) {
 }
 
 /**
+ * Normalizes a Latin-script string for greeting matching by stripping
+ * diacritics and collapsing consecutive duplicate letters (e.g. "hiii" -> "hi").
+ */
+function normalizeGreetingLatin(text) {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/([a-z])\1+/g, '$1');
+}
+
+const LATIN_GREETINGS = [
+  // English & casual greetings
+  { phrase: 'good morning', reply: 'Good morning', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'good afternoon', reply: 'Good afternoon', timePeriod: 'afternoon', emoji: '🌤️' },
+  { phrase: 'good evening', reply: 'Good evening', timePeriod: 'evening', emoji: '🌆' },
+  { phrase: 'good night', reply: 'Good night', timePeriod: 'night', emoji: '🌙' },
+  { phrase: 'good day', reply: 'Good day' },
+  { phrase: 'nice to meet you', reply: 'Nice to meet you' },
+  { phrase: 'pleased to meet you', reply: 'Pleased to meet you' },
+  { phrase: 'long time no see', reply: 'Hello' },
+  { phrase: 'how are you doing', reply: 'Hello' },
+  { phrase: 'how you doing', reply: 'Hello' },
+  { phrase: 'how is it going', reply: 'Hello' },
+  { phrase: 'hows it going', reply: 'Hello' },
+  { phrase: 'how do you do', reply: 'Hello' },
+  { phrase: 'how are you', reply: 'Hello' },
+  { phrase: 'how are u', reply: 'Hello' },
+  { phrase: 'how r u', reply: 'Hello' },
+  { phrase: 'what is up', reply: 'Hey' },
+  { phrase: 'whats up', reply: 'Hey' },
+  { phrase: 'whatsup', reply: 'Hey' },
+  { phrase: 'wassup', reply: 'Hey' },
+  { phrase: 'greetings', reply: 'Greetings' },
+  { phrase: 'welcome', reply: 'Welcome' },
+  { phrase: 'hello', reply: 'Hello' },
+  { phrase: 'howdy', reply: 'Howdy' },
+  { phrase: 'hiya', reply: 'Hi' },
+  { phrase: 'heya', reply: 'Hey' },
+  { phrase: 'hey', reply: 'Hey' },
+  { phrase: 'hi', reply: 'Hello' },
+  { phrase: 'sup', reply: 'Hey' },
+  { phrase: 'yo', reply: 'Hey' },
+  { phrase: 'gm', reply: 'Good morning', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'gn', reply: 'Good night', timePeriod: 'night', emoji: '🌙' },
+
+  // Indian languages (romanized)
+  { phrase: 'namaskaram', reply: 'Namaskaram' },
+  { phrase: 'namaskara', reply: 'Namaskara' },
+  { phrase: 'namaskar', reply: 'Namaskar' },
+  { phrase: 'namaste', reply: 'Namaste' },
+  { phrase: 'pranam', reply: 'Pranam' },
+  { phrase: 'sughamano', reply: 'Sughamano! Everything is great here' },
+  { phrase: 'sugamano', reply: 'Sughamano! Everything is great here' },
+  { phrase: 'sukhamano', reply: 'Sukhamano! Everything is great here' },
+  { phrase: 'vanakkam', reply: 'Vanakkam' },
+  { phrase: 'nomoshkar', reply: 'Nomoshkar' },
+  { phrase: 'sat sri akal', reply: 'Sat Sri Akal' },
+  { phrase: 'satsriakal', reply: 'Sat Sri Akal' },
+  { phrase: 'kem cho', reply: 'Kem Cho' },
+  { phrase: 'kaise ho', reply: 'Namaste' },
+  { phrase: 'kya haal hai', reply: 'Namaste' },
+  { phrase: 'kya hal hai', reply: 'Salam' },
+
+  // Arabic / Urdu / Persian / Turkish
+  { phrase: 'assalamu alaikum', reply: 'Wa alaikum assalam' },
+  { phrase: 'assalamualaikum', reply: 'Wa alaikum assalam' },
+  { phrase: 'as salamu alaykum', reply: 'Wa alaikum assalam' },
+  { phrase: 'salam alaikum', reply: 'Wa alaikum assalam' },
+  { phrase: 'ahlan wa sahlan', reply: 'Ahlan' },
+  { phrase: 'sabah al khair', reply: 'Sabah al-khair', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'masa al khair', reply: 'Masa al-khair', timePeriod: 'evening', emoji: '🌆' },
+  { phrase: 'assalam', reply: 'Salam' },
+  { phrase: 'asalam', reply: 'Salam' },
+  { phrase: 'salaam', reply: 'Salaam' },
+  { phrase: 'salam', reply: 'Salam' },
+  { phrase: 'marhaba', reply: 'Marhaba' },
+  { phrase: 'ahlan', reply: 'Ahlan' },
+  { phrase: 'merhaba', reply: 'Merhaba' },
+  { phrase: 'selam', reply: 'Selam' },
+  { phrase: 'gunaydin', reply: 'Günaydın', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'iyi aksamlar', reply: 'İyi akşamlar', timePeriod: 'evening', emoji: '🌆' },
+
+  // European languages
+  { phrase: 'buenos dias', reply: 'Buenos días', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'buenas tardes', reply: 'Buenas tardes', timePeriod: 'afternoon', emoji: '🌤️' },
+  { phrase: 'buenas noches', reply: 'Buenas noches', timePeriod: 'night', emoji: '🌙' },
+  { phrase: 'como estas', reply: 'Hola' },
+  { phrase: 'que tal', reply: 'Hola' },
+  { phrase: 'saludos', reply: 'Saludos' },
+  { phrase: 'hola', reply: 'Hola' },
+  { phrase: 'bonjour', reply: 'Bonjour' },
+  { phrase: 'bonsoir', reply: 'Bonsoir', timePeriod: 'evening', emoji: '🌆' },
+  { phrase: 'bonne nuit', reply: 'Bonne nuit', timePeriod: 'night', emoji: '🌙' },
+  { phrase: 'salut', reply: 'Salut' },
+  { phrase: 'coucou', reply: 'Coucou' },
+  { phrase: 'ca va', reply: 'Bonjour' },
+  { phrase: 'guten morgen', reply: 'Guten Morgen', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'guten tag', reply: 'Guten Tag' },
+  { phrase: 'guten abend', reply: 'Guten Abend', timePeriod: 'evening', emoji: '🌆' },
+  { phrase: 'gute nacht', reply: 'Gute Nacht', timePeriod: 'night', emoji: '🌙' },
+  { phrase: 'gruss gott', reply: 'Grüß Gott' },
+  { phrase: 'hallo', reply: 'Hallo' },
+  { phrase: 'moin', reply: 'Moin' },
+  { phrase: 'servus', reply: 'Servus' },
+  { phrase: 'buongiorno', reply: 'Buongiorno', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'buonasera', reply: 'Buonasera', timePeriod: 'evening', emoji: '🌆' },
+  { phrase: 'buonanotte', reply: 'Buonanotte', timePeriod: 'night', emoji: '🌙' },
+  { phrase: 'salve', reply: 'Salve' },
+  { phrase: 'ciao', reply: 'Ciao' },
+  { phrase: 'bom dia', reply: 'Bom dia', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'boa tarde', reply: 'Boa tarde', timePeriod: 'afternoon', emoji: '🌤️' },
+  { phrase: 'boa noite', reply: 'Boa noite', timePeriod: 'night', emoji: '🌙' },
+  { phrase: 'tudo bem', reply: 'Olá' },
+  { phrase: 'ola', reply: 'Olá' },
+  { phrase: 'oi', reply: 'Oi' },
+  { phrase: 'goedemorgen', reply: 'Goedemorgen', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'goedemiddag', reply: 'Goedemiddag', timePeriod: 'afternoon', emoji: '🌤️' },
+  { phrase: 'goedenavond', reply: 'Goedenavond', timePeriod: 'evening', emoji: '🌆' },
+  { phrase: 'hoi', reply: 'Hoi' },
+  { phrase: 'zdravstvuyte', reply: 'Здравствуйте' },
+  { phrase: 'dobroye utro', reply: 'Доброе утро', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'privet', reply: 'Привет' },
+  { phrase: 'pryvit', reply: 'Привіт' },
+  { phrase: 'czesc', reply: 'Cześć' },
+  { phrase: 'ahoj', reply: 'Ahoj' },
+  { phrase: 'geia sou', reply: 'Γεια σου' },
+  { phrase: 'kalimera', reply: 'Καλημέρα', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'kalispera', reply: 'Καλησπέρα', timePeriod: 'evening', emoji: '🌆' },
+  { phrase: 'yassas', reply: 'Γεια σας' },
+  { phrase: 'geia', reply: 'Γεια' },
+  { phrase: 'god morgon', reply: 'God morgon', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'hejsan', reply: 'Hejsan' },
+  { phrase: 'halla', reply: 'Hallå' },
+  { phrase: 'hej', reply: 'Hej' },
+  { phrase: 'hei', reply: 'Hei' },
+  { phrase: 'terve', reply: 'Terve' },
+  { phrase: 'moi', reply: 'Moi' },
+
+  // Asian, African & Pacific languages (romanized)
+  { phrase: 'selamat pagi', reply: 'Selamat pagi', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'selamat siang', reply: 'Selamat siang', timePeriod: 'afternoon', emoji: '🌤️' },
+  { phrase: 'selamat sore', reply: 'Selamat sore', timePeriod: 'afternoon', emoji: '🌤️' },
+  { phrase: 'selamat malam', reply: 'Selamat malam', timePeriod: 'night', emoji: '🌙' },
+  { phrase: 'apa kabar', reply: 'Halo' },
+  { phrase: 'halo', reply: 'Halo' },
+  { phrase: 'magandang umaga', reply: 'Magandang umaga', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'magandang hapon', reply: 'Magandang hapon', timePeriod: 'afternoon', emoji: '🌤️' },
+  { phrase: 'magandang gabi', reply: 'Magandang gabi', timePeriod: 'night', emoji: '🌙' },
+  { phrase: 'kumusta', reply: 'Kumusta' },
+  { phrase: 'kamusta', reply: 'Kamusta' },
+  { phrase: 'jambo', reply: 'Jambo' },
+  { phrase: 'hujambo', reply: 'Hujambo' },
+  { phrase: 'habari', reply: 'Habari' },
+  { phrase: 'aloha', reply: 'Aloha' },
+  { phrase: 'shalom', reply: 'Shalom' },
+  { phrase: 'ni hao', reply: '你好 (Nǐ hǎo)' },
+  { phrase: 'nihao', reply: '你好 (Nǐ hǎo)' },
+  { phrase: 'nin hao', reply: '您好' },
+  { phrase: 'ohayou gozaimasu', reply: 'おはようございます', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'konnichiwa', reply: 'こんにちは (Konnichiwa)' },
+  { phrase: 'konbanwa', reply: 'こんばんは', timePeriod: 'evening', emoji: '🌆' },
+  { phrase: 'moshi moshi', reply: 'もしもし' },
+  { phrase: 'ohayou', reply: 'おはよう', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'ohayo', reply: 'おはよう', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'annyeonghaseyo', reply: '안녕하세요 (Annyeonghaseyo)' },
+  { phrase: 'annyeong', reply: '안녕' },
+  { phrase: 'xin chao', reply: 'Xin chào' },
+  { phrase: 'chao ban', reply: 'Chào bạn' },
+  { phrase: 'chao', reply: 'Chào' },
+  { phrase: 'sawasdee krub', reply: 'สวัสดีครับ' },
+  { phrase: 'sawasdee ka', reply: 'สวัสดีค่ะ' },
+  { phrase: 'sawasdee', reply: 'สวัสดี (Sawasdee)' },
+  { phrase: 'sawadee', reply: 'สวัสดี (Sawasdee)' }
+];
+
+const NON_LATIN_GREETINGS = [
+  // Malayalam
+  { phrase: 'നമസ്കാരം', reply: 'നമസ്കാരം' },
+  { phrase: 'സുഖമാണോ', reply: 'സുഖമാണ്! നമസ്കാരം' },
+  { phrase: 'ഹലോ', reply: 'ഹലോ' },
+  { phrase: 'ഹായ്', reply: 'ഹായ്' },
+  // Hindi / Sanskrit / Marathi
+  { phrase: 'नमस्ते', reply: 'नमस्ते' },
+  { phrase: 'नमस्कार', reply: 'नमस्कार' },
+  { phrase: 'प्रणाम', reply: 'प्रणाम' },
+  { phrase: 'कैसे हो', reply: 'नमस्ते' },
+  { phrase: 'हेलो', reply: 'हेलो' },
+  { phrase: 'हाय', reply: 'हाय' },
+  // Tamil
+  { phrase: 'வணக்கம்', reply: 'வணக்கம்' },
+  { phrase: 'ஹலோ', reply: 'வணக்கம்' },
+  // Telugu
+  { phrase: 'నమస్కారం', reply: 'నమస్కారం' },
+  { phrase: 'హలో', reply: 'నమస్కారం' },
+  // Kannada
+  { phrase: 'ನಮಸ್ಕಾರ', reply: 'ನಮಸ್ಕಾರ' },
+  // Bengali
+  { phrase: 'নমস্কার', reply: 'নমস্কার' },
+  { phrase: 'হ্যালো', reply: 'নমস্কার' },
+  // Gujarati
+  { phrase: 'નમસ્તે', reply: 'નમસ્તે' },
+  { phrase: 'કેમ છો', reply: 'નમસ્તે' },
+  // Punjabi
+  { phrase: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ', reply: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ' },
+  // Arabic / Urdu
+  { phrase: 'السلام عليكم', reply: 'وعليكم السلام' },
+  { phrase: 'مرحبا', reply: 'مرحباً' },
+  { phrase: 'أهلا', reply: 'أهلاً' },
+  { phrase: 'اهلا', reply: 'أهلاً' },
+  { phrase: 'سلام', reply: 'سلام' },
+  // Cyrillic
+  { phrase: 'здравствуйте', reply: 'Здравствуйте' },
+  { phrase: 'доброе утро', reply: 'Доброе утро', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'привет', reply: 'Привет' },
+  { phrase: 'привіт', reply: 'Привіт' },
+  // Greek
+  { phrase: 'γεια σας', reply: 'Γεια σας' },
+  { phrase: 'γεια σου', reply: 'Γεια σου' },
+  { phrase: 'καλημέρα', reply: 'Καλημέρα', timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'γεια', reply: 'Γεια' },
+  // Hebrew
+  { phrase: 'שלום', reply: 'שלום' },
+  { phrase: 'היי', reply: 'היי' },
+  // Chinese / Japanese / Korean / Thai (allow substring match since spaces are often omitted)
+  { phrase: '你好', reply: '你好', substringMatch: true },
+  { phrase: '您好', reply: '您好', substringMatch: true },
+  { phrase: '哈喽', reply: '哈喽', substringMatch: true },
+  { phrase: '嗨', reply: '嗨' },
+  { phrase: 'おはようございます', reply: 'おはようございます', substringMatch: true, timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'こんにちは', reply: 'こんにちは', substringMatch: true },
+  { phrase: 'こんばんは', reply: 'こんばんは', substringMatch: true, timePeriod: 'evening', emoji: '🌆' },
+  { phrase: 'おはよう', reply: 'おはよう', substringMatch: true, timePeriod: 'morning', emoji: '☀️' },
+  { phrase: 'もしもし', reply: 'もしもし', substringMatch: true },
+  { phrase: 'ハロー', reply: 'ハロー', substringMatch: true },
+  { phrase: '안녕하세요', reply: '안녕하세요', substringMatch: true },
+  { phrase: '여보세요', reply: '여보세요', substringMatch: true },
+  { phrase: '안녕', reply: '안녕', substringMatch: true },
+  { phrase: 'สวัสดีครับ', reply: 'สวัสดีครับ', substringMatch: true },
+  { phrase: 'สวัสดีค่ะ', reply: 'สวัสดีค่ะ', substringMatch: true },
+  { phrase: 'สวัสดี', reply: 'สวัสดี', substringMatch: true }
+];
+
+const GREETING_FILLERS = new Set([
+  'there', 'tinu', 'max', 'ai', 'bot', 'assistant', 'friend', 'buddy',
+  'mate', 'bro', 'sis', 'sir', 'madam', 'maam', 'everyone', 'everybody',
+  'all', 'guys', 'team', 'please', 'pls', 'plz', 'my', 'dear', 'here', 'again'
+]);
+
+/**
+ * Detects English (including elongated forms like "hii", "heyyy") and multilingual greetings.
+ * Returns { score, reply } or null when no greeting is present.
+ */
+function matchGreeting(normalized) {
+  if (!normalized) return null;
+
+  const rawTokens = normalized.split(' ').filter(Boolean);
+
+  // 1. Check non-Latin script greetings first
+  for (const entry of NON_LATIN_GREETINGS) {
+    const phraseNorm = entry.phrase.toLowerCase();
+    const matched = entry.substringMatch
+      ? normalized.includes(phraseNorm)
+      : normalized === phraseNorm ||
+        normalized.startsWith(phraseNorm + ' ') ||
+        normalized.endsWith(' ' + phraseNorm) ||
+        normalized.includes(' ' + phraseNorm + ' ');
+
+    if (matched) {
+      const remaining = normalized
+        .replace(phraseNorm, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter((t) => t && !GREETING_FILLERS.has(normalizeGreetingLatin(t)));
+      return {
+        score: remaining.length === 0 ? 95 : 60,
+        reply: entry.reply,
+        timePeriod: entry.timePeriod || null,
+        emoji: entry.emoji || '👋'
+      };
+    }
+  }
+
+  // 2. Check Latin-script greetings (diacritic- and repeat-insensitive)
+  const collapsedTokens = rawTokens.map((t) => normalizeGreetingLatin(t));
+  const collapsedText = collapsedTokens.join(' ');
+
+  for (const entry of LATIN_GREETINGS) {
+    const target = normalizeGreetingLatin(entry.phrase);
+    const targetTokens = target.split(' ');
+
+    let matchIndex = -1;
+    for (let i = 0; i <= collapsedTokens.length - targetTokens.length; i++) {
+      let allMatch = true;
+      for (let j = 0; j < targetTokens.length; j++) {
+        if (collapsedTokens[i + j] !== targetTokens[j]) {
+          allMatch = false;
+          break;
+        }
+      }
+      if (allMatch) {
+        matchIndex = i;
+        break;
+      }
+    }
+
+    if (matchIndex !== -1) {
+      const remainingTokens = [
+        ...collapsedTokens.slice(0, matchIndex),
+        ...collapsedTokens.slice(matchIndex + targetTokens.length)
+      ].filter((t) => t && !GREETING_FILLERS.has(t));
+
+      const isPureGreeting = remainingTokens.length === 0;
+      const isAtStart = matchIndex === 0;
+      return {
+        score: isPureGreeting ? 95 : isAtStart ? 60 : 55,
+        reply: entry.reply,
+        timePeriod: entry.timePeriod || null,
+        emoji: entry.emoji || '👋',
+        matchedPhrase: collapsedText
+      };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Classifies a Date object into a local time-of-day bucket.
+ */
+function getTimeOfDayInfo(now = new Date()) {
+  const hour = now.getHours();
+  const formattedTime = now.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  });
+
+  if (hour >= 5 && hour < 12) {
+    return { period: 'morning', label: 'morning', isLateNight: false, formattedTime };
+  }
+  if (hour >= 12 && hour < 17) {
+    return { period: 'afternoon', label: 'afternoon', isLateNight: false, formattedTime };
+  }
+  if (hour >= 17 && hour < 21) {
+    return { period: 'evening', label: 'evening', isLateNight: false, formattedTime };
+  }
+  return {
+    period: 'night',
+    label: hour < 5 ? 'late night' : 'night',
+    isLateNight: hour < 5,
+    formattedTime
+  };
+}
+
+/**
+ * Builds a warm greeting response that checks the actual local time
+ * for time-based greetings and adds a short joke when mismatched.
+ */
+function buildTimeAwareGreetingText(greetingMatch, now = new Date()) {
+  const salutation = greetingMatch?.reply || 'Hello';
+  const emoji = greetingMatch?.emoji || '👋';
+  const greetedPeriod = greetingMatch?.timePeriod;
+
+  if (greetedPeriod) {
+    const actual = getTimeOfDayInfo(now);
+
+    if (greetedPeriod !== actual.period) {
+      const { label, isLateNight, formattedTime } = actual;
+      const jokes = {
+        morning: {
+          afternoon: `Though at ${formattedTime}, the morning coffee shift has already clocked out! ☕😄 It's actually **afternoon** right now.`,
+          evening: `Though at ${formattedTime}, your internal clock might still be chasing yesterday's sunrise! 🕰️😄 It's actually **evening** right now.`,
+          night: isLateNight
+            ? `Though at ${formattedTime}, even the sun is still hitting the snooze button! 😂 It's actually **late night** right now — sleep well or keep coding!`
+            : `Though at ${formattedTime}, the sun already clocked out for the day! 😄 It's actually **night** right now.`
+        },
+        afternoon: {
+          morning: `Though at ${formattedTime}, we haven't even made it to noon yet — skipping straight to lunch already? 😄 It's actually **morning** right now.`,
+          evening: `Though at ${formattedTime}, the afternoon just handed the shift over to the evening breeze! 🌆😄 It's actually **evening** right now.`,
+          night: `Though at ${formattedTime}, the only thing "afternoon" right now is our sleep schedule! 🌙😄 It's actually **${label}** right now.`
+        },
+        evening: {
+          morning: `Though at ${formattedTime}, the day just booted up — no rushing to the finish line yet! ☀️😄 It's actually **morning** right now.`,
+          afternoon: `Though at ${formattedTime}, the sun is still wide awake — eager for the workday to wrap up? 🌤️😄 It's actually **afternoon** right now.`,
+          night: `Though at ${formattedTime}, the evening already packed up and called it a night! 🌙😄 It's actually **${label}** right now.`
+        },
+        night: {
+          morning: `Though at ${formattedTime}, calling it night already sounds like a very tempting nap plan! 😴☀️ It's actually **morning** right now.`,
+          afternoon: `Though at ${formattedTime}, the sun is high in the sky — trying to fast-forward past the workday? 🌤️😄 It's actually **afternoon** right now.`,
+          evening: `Though at ${formattedTime}, the night shift hasn't quite clocked in yet! 🌆😄 It's actually **evening** right now.`
+        }
+      };
+
+      const jokeLine = jokes[greetedPeriod]?.[actual.period];
+      if (jokeLine) {
+        return `${salutation}! ${emoji} ${jokeLine}\n\nI'm **Tinu AI** — feel free to ask about Tinu's **MERN projects**, **technical skills**, **work experience**, or **contact info**!`;
+      }
+    }
+  }
+
+  return `${salutation}! ${emoji} I'm **Tinu AI**, Tinu Sunny's local portfolio assistant.\n\nI can help you explore his **MERN stack projects**, **technical skills**, **work experience**, **certifications**, or **contact info**.\n\nWhat would you like to discover first?`;
+}
+
+/**
  * Minimum confidence score required to trigger an intent.
  */
 const CONFIDENCE_THRESHOLD = 35;
@@ -182,11 +587,10 @@ function scoreIntents(normalized, context) {
     scores[intent] = (scores[intent] || 0) + points;
   };
 
-  // 1. GREETING
-  if (['hi', 'hello', 'hey', 'greetings', 'welcome', 'good morning', 'good afternoon', 'good evening', 'sup', 'yo', 'hoi', 'namaste'].some(w => normalized === w || normalized.startsWith(w + ' '))) {
-    addScore('greeting', 95);
-  } else if (hasWord(normalized, 'hello') || hasWord(normalized, 'greetings') || hasWord(normalized, 'welcome')) {
-    addScore('greeting', 80);
+  // 1. GREETING (supports elongated spellings & multilingual greetings)
+  const greetingMatch = matchGreeting(normalized);
+  if (greetingMatch) {
+    addScore('greeting', greetingMatch.score);
   }
 
   // 2. CAPABILITIES & SUITABILITY / WHAT CAN TINU BUILD
@@ -548,7 +952,7 @@ function handleProjectFollowup(normalized, project) {
  * Accepts userQuery string and optional conversation context object.
  * Returns structured assistant response, updated context, and detected intent.
  */
-export function generateAIResponse(userQuery, context = {}) {
+export function generateAIResponse(userQuery, context = {}, now = new Date()) {
   const normalized = normalizeText(userQuery);
 
   // Initialize updated context
@@ -681,8 +1085,9 @@ export function generateAIResponse(userQuery, context = {}) {
 
   // GREETING
   if (topIntent === 'greeting') {
+    const greetingMatch = matchGreeting(normalized);
     return {
-      text: `Hello! 👋 I'm **Tinu AI**, Tinu Sunny's local portfolio assistant.\n\nI can help you explore his **MERN stack projects**, **technical skills**, **work experience**, **certifications**, or **contact info**.\n\nWhat would you like to discover first?`,
+      text: buildTimeAwareGreetingText(greetingMatch, now),
       actions: [
         { type: 'navigate', label: 'Explore Projects', target: 'projects' },
         { type: 'navigate', label: 'View Skills', target: 'skills' }

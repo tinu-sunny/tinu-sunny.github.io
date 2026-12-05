@@ -22,18 +22,139 @@ console.log('====================================================\n');
 assert(normalizeText('Hello, World!?!') === 'hello world', 'normalizeText strips punctuation');
 assert(normalizeText('  What’s   his   techs?  ') === 'what is his technologies', 'normalizeText normalizes contractions and typos');
 
-// 2. Greetings & Variations (5+)
+// 2. Greetings & Variations (Elongated + Multilingual)
 const greetings = [
   'hello',
   'hey there',
   'hi!',
+  'hii',
+  'hiiiii',
+  'heyyyy tinu',
+  'helloooo max',
+  'yoooo',
+  'suppp',
   'good morning',
-  'sup'
+  'goooood mooorninggg',
+  'good evening',
+  'what\'s up',
+  'how are you?',
+  'howdy',
+  'sup',
+  'hii 👋',
+  'namaste',
+  'namasteee',
+  'नमस्ते!',
+  'namaskaram',
+  'sughamano',
+  'നമസ്കാരം',
+  'സുഖമാണോ?',
+  'vanakkam',
+  'வணக்கம்',
+  'assalamualaikum',
+  'السلام عليكم',
+  'marhaba',
+  'مرحبا',
+  'hola',
+  '¡Hola!',
+  'buenos días',
+  '¿qué tal?',
+  'bonjour',
+  'salut',
+  'guten tag',
+  'hallo',
+  'ciao',
+  'olá',
+  'bom dia',
+  'privet',
+  'привет',
+  'merhaba',
+  'nihao',
+  '你好！',
+  'konnichiwa',
+  'こんにちは',
+  'annyeonghaseyo',
+  '안녕하세요',
+  'sawasdee',
+  'สวัสดีครับ',
+  'shalom',
+  'שלום',
+  'selamat pagi',
+  'jambo',
+  'aloha'
 ];
 greetings.forEach((query) => {
   const res = generateAIResponse(query);
   assert(res.intent === 'greeting', `Greeting matched for "${query}"`, { intent: res.intent });
 });
+
+// Greeting + actual question should route to the question intent
+const greetingPlusQuestion = generateAIResponse('hii what technologies does he use?');
+assert(
+  greetingPlusQuestion.intent === 'skills_overview',
+  `Greeting followed by question prioritizes skills_overview`,
+  { intent: greetingPlusQuestion.intent }
+);
+
+// Time-aware greeting checks
+const atLateNight = new Date(2026, 11, 6, 0, 42); // 12:42 AM
+const morningAtMidnight = generateAIResponse('Good morning!', {}, atLateNight);
+assert(
+  morningAtMidnight.intent === 'greeting' &&
+    morningAtMidnight.text.startsWith('Good morning! ☀️') &&
+    morningAtMidnight.text.includes('12:42 AM') &&
+    morningAtMidnight.text.toLowerCase().includes('late night'),
+  'Good morning at 12:42 AM greets back, jokes, and mentions late night',
+  { text: morningAtMidnight.text }
+);
+
+const atMorning = new Date(2026, 11, 6, 9, 15); // 9:15 AM
+const morningOnTime = generateAIResponse('Good morning!', {}, atMorning);
+assert(
+  morningOnTime.intent === 'greeting' &&
+    morningOnTime.text.startsWith('Good morning! ☀️') &&
+    !morningOnTime.text.includes("It's actually"),
+  'Good morning at 9:15 AM greets warmly without mismatch correction',
+  { text: morningOnTime.text }
+);
+
+const atEvening = new Date(2026, 11, 6, 19, 30); // 7:30 PM
+const afternoonAtEvening = generateAIResponse('Good afternoon', {}, atEvening);
+assert(
+  afternoonAtEvening.intent === 'greeting' &&
+    afternoonAtEvening.text.startsWith('Good afternoon! 🌤️') &&
+    afternoonAtEvening.text.toLowerCase().includes('evening'),
+  'Good afternoon at 7:30 PM greets back, jokes, and mentions evening',
+  { text: afternoonAtEvening.text }
+);
+
+const eveningAtMorning = generateAIResponse('Good evening', {}, atMorning);
+assert(
+  eveningAtMorning.intent === 'greeting' &&
+    eveningAtMorning.text.startsWith('Good evening! 🌆') &&
+    eveningAtMorning.text.toLowerCase().includes('morning'),
+  'Good evening at 9:15 AM greets back, jokes, and mentions morning',
+  { text: eveningAtMorning.text }
+);
+
+const atAfternoon = new Date(2026, 11, 6, 14, 30); // 2:30 PM
+const nightAtAfternoon = generateAIResponse('Good night', {}, atAfternoon);
+assert(
+  nightAtAfternoon.intent === 'greeting' &&
+    nightAtAfternoon.text.startsWith('Good night! 🌙') &&
+    nightAtAfternoon.text.toLowerCase().includes('afternoon'),
+  'Good night at 2:30 PM greets back, jokes, and mentions afternoon',
+  { text: nightAtAfternoon.text }
+);
+
+const atNight = new Date(2026, 11, 6, 22, 30); // 10:30 PM
+const spanishMorningAtNight = generateAIResponse('¡Buenos días!', {}, atNight);
+assert(
+  spanishMorningAtNight.intent === 'greeting' &&
+    spanishMorningAtNight.text.startsWith('Buenos días! ☀️') &&
+    spanishMorningAtNight.text.toLowerCase().includes('night'),
+  'Multilingual time greeting (Buenos días) at 10:30 PM greets back and mentions night',
+  { text: spanishMorningAtNight.text }
+);
 
 // 3. Capabilities & Suitability / What Can Tinu Build
 const capabilitiesQueries = [
