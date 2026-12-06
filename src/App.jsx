@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 
@@ -29,6 +29,7 @@ export function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [aiChatOpen, setAiChatOpen] = useState(false);
+  const [pendingAiPrompt, setPendingAiPrompt] = useState(null);
   const [isAiThinking, setIsAiThinking] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -127,6 +128,10 @@ export function App() {
         isModalOpen={Boolean(selectedProject || resumeOpen)}
         isThinking={isAiThinking}
         onToggle={() => setAiChatOpen((prev) => !prev)}
+        onAskPrompt={(prompt) => {
+          setPendingAiPrompt(prompt);
+          setAiChatOpen(true);
+        }}
       />
       <Suspense fallback={null}>
         <TinuAIChatModal
@@ -135,6 +140,8 @@ export function App() {
           onOpenResume={() => setResumeOpen(true)}
           onSelectProject={(project) => setSelectedProject(project)}
           onThinkingChange={(thinking) => setIsAiThinking(thinking)}
+          pendingPrompt={pendingAiPrompt}
+          onConsumePendingPrompt={() => setPendingAiPrompt(null)}
         />
       </Suspense>
     </div>

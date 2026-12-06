@@ -1,3 +1,4 @@
+/* global process */
 import { generateAIResponse, normalizeText } from '../src/utils/aiEngine.js';
 
 let passed = 0;
@@ -264,7 +265,10 @@ const specificProjects = [
   { q: 'What is Smart Salary Tracker?', id: 'smart-salary-tracker' },
   { q: 'Can you show me Guardian Eye?', id: 'guardian-eye' },
   { q: 'Tell me about Skillly Platform', id: 'skillly-platform' },
-  { q: 'What is the Salem Mar Thoma Church Portal?', id: 'salem-marthoma-church' }
+  { q: 'What is the Salem Mar Thoma Church Portal?', id: 'salem-marthoma-church' },
+  { q: 'Tell me about the blood donor app', id: 'life-drop' },
+  { q: 'Tell me about the bookstore project', id: 'book-store' },
+  { q: 'Tell me about this portfolio website', id: 'cinematic-portfolio' }
 ];
 specificProjects.forEach(({ q, id }) => {
   const res = generateAIResponse(q);
@@ -275,7 +279,8 @@ specificProjects.forEach(({ q, id }) => {
 // 11. Work Experience & Internship (5+)
 const experienceQueries = [
   'What is his work experience?',
-  'Tell me about his internship at Lumina Technology Lab',
+  'Tell me about his internship at Luminar Technolab',
+  'Tell me about Be Practical Tech Solutions',
   'Where has he worked before?',
   'What is his career history?',
   'Does he have industry experience?'
@@ -431,6 +436,151 @@ const emptyRes1 = generateAIResponse('');
 assert(emptyRes1.intent === 'empty', 'Empty string returns empty intent');
 const emptyRes2 = generateAIResponse('   ');
 assert(emptyRes2.intent === 'empty', 'Whitespace string returns empty intent');
+
+// 23. Blog / Tech Journal & Certifications integrity
+const blogQueries = [
+  'Tell me about his blog articles',
+  'Open tech journal',
+  'What topics does he write about?'
+];
+blogQueries.forEach((query) => {
+  const res = generateAIResponse(query);
+  assert(res.intent === 'blog', `Blog intent matched for "${query}"`, { intent: res.intent });
+});
+
+const certCheck = generateAIResponse('What certifications does he hold?');
+assert(
+  !certCheck.actions.some((a) => a.target === 'achievements'),
+  'Certifications response does not target removed achievements section'
+);
+
+const resumeCheck = generateAIResponse('Show me his resume');
+assert(
+  resumeCheck.text.includes('University Institute of Technology'),
+  'Resume response reflects actual institution from profile data'
+);
+
+// 24. Multilingual Portfolio Queries (Skills, Projects, Experience, Education, Contact, etc.)
+const multilingualQueries = [
+  { q: 'ടിനുവിനെക്കുറിച്ച് പറയൂ', expectedIntent: 'about', introSnippet: 'തീർച്ചയായും' },
+  { q: 'tinu aaranu', expectedIntent: 'about', introSnippet: 'തീർച്ചയായും' },
+  { q: 'അവന്റെ പ്രോജക്ടുകൾ എന്തൊക്കെയാണ്?', expectedIntent: 'projects_overview', introSnippet: 'തീർച്ചയായും' },
+  { q: 'tinu projectukal enthellam', expectedIntent: 'projects_overview', introSnippet: 'തീർച്ചയായും' },
+  { q: 'ബന്ധപ്പെടാൻ എന്താണ് വഴി?', expectedIntent: 'contact', introSnippet: 'തീർച്ചയായും' },
+  { q: 'टिनू के बारे में बताओ', expectedIntent: 'about', introSnippet: 'बिल्कुल' },
+  { q: 'उसके प्रोजेक्ट्स क्या हैं?', expectedIntent: 'projects_overview', introSnippet: 'बिल्कुल' },
+  { q: 'उसका अनुभव क्या है?', expectedIntent: 'experience', introSnippet: 'बिल्कुल' },
+  { q: 'डिग्री और शिक्षा क्या है?', expectedIntent: 'education', introSnippet: 'बिल्कुल' },
+  { q: 'டினு யார்?', expectedIntent: 'about', introSnippet: 'நிச்சயமாக' },
+  { q: 'திட்டங்கள் என்ன?', expectedIntent: 'projects_overview', introSnippet: 'நிச்சயமாக' },
+  { q: 'ما هي مشاريعه؟', expectedIntent: 'projects_overview', introSnippet: 'بكل سرور' },
+  { q: 'كيف أتواصل معه؟', expectedIntent: 'contact', introSnippet: 'بكل سرور' },
+  { q: '¿Cuáles son sus proyectos?', expectedIntent: 'projects_overview', introSnippet: '¡Claro!' },
+  { q: '¿Qué tecnologías y habilidades tiene?', expectedIntent: 'skills_overview', introSnippet: '¡Claro!' },
+  { q: '¿Dónde estudió educación?', expectedIntent: 'education', introSnippet: '¡Claro!' },
+  { q: '¿Cómo puedo contactar con él?', expectedIntent: 'contact', introSnippet: '¡Claro!' },
+  { q: 'Quelles sont ses compétences ?', expectedIntent: 'skills_overview', introSnippet: 'Bien sûr' },
+  { q: 'Parle-moi de ses projets', expectedIntent: 'projects_overview', introSnippet: 'Bien sûr' },
+  { q: 'Welche Projekte hat er gebaut?', expectedIntent: 'projects_overview', introSnippet: 'Gerne!' },
+  { q: 'Was ist seine Berufserfahrung?', expectedIntent: 'experience', introSnippet: 'Gerne!' },
+  { q: 'Quais são os projetos dele?', expectedIntent: 'projects_overview', introSnippet: 'Claro!' },
+  { q: '他有哪些项目？', expectedIntent: 'projects_overview', introSnippet: '当然' },
+  { q: '他的联系方式是什么？', expectedIntent: 'contact', introSnippet: '当然' },
+  { q: 'スキルは何ですか？', expectedIntent: 'skills_overview', introSnippet: 'もちろん' },
+  { q: '프로젝트 알려주세요', expectedIntent: 'projects_overview', introSnippet: '물론이죠' }
+];
+multilingualQueries.forEach(({ q, expectedIntent, introSnippet }) => {
+  const res = generateAIResponse(q);
+  assert(
+    res.intent === expectedIntent,
+    `Multilingual query matched ${expectedIntent} for "${q}"`,
+    { intent: res.intent }
+  );
+  assert(
+    res.text.includes(introSnippet),
+    `Multilingual response includes localized intro for "${q}"`,
+    { text: res.text.slice(0, 80) }
+  );
+});
+
+// Multilingual project follow-up test
+const mlSnap = generateAIResponse('Tell me about SnapHunt');
+const esFollowup = generateAIResponse('¿Qué base de datos usa?', mlSnap.context);
+assert(
+  esFollowup.intent === 'project_followup' && esFollowup.text.includes('MongoDB'),
+  'Multilingual project follow-up resolved SnapHunt database'
+);
+
+// 25. Current Status / Career Queries (Must reflect active employment accurately, without employment dates)
+const EMPLOYMENT_DATE_PATTERN = /\b(2023|2024|2025|2026|march|july|february|november|may|april|june)\b/i;
+const DISALLOWED_CAREER_CLAIMS = /(unemployed|fresher|seeking.*job|open to full-?time|looking for.*new job|planning to switch)/i;
+
+const statusQueries = [
+  'What is Tinu doing now?',
+  'What is his current status?',
+  'What is his current employment?',
+  'What is his professional background?',
+  'Is Tinu currently working?',
+  'Tell me about his career',
+  'What does Tinu do?',
+  'Where is Tinu working?',
+  'What is his current role?',
+  'What is his work experience?',
+  'How can we collaborate?',
+  'Is he available for hire?'
+];
+statusQueries.forEach((query) => {
+  const res = generateAIResponse(query);
+  assert(
+    res.intent === 'about' || res.intent === 'experience' || res.intent === 'availability',
+    `Current status/career query matched expected intent for "${query}"`,
+    { intent: res.intent }
+  );
+  assert(
+    res.text.includes('Skyniche Technologies') &&
+      res.text.includes('Junior Full Stack Developer') &&
+      !EMPLOYMENT_DATE_PATTERN.test(res.text) &&
+      !DISALLOWED_CAREER_CLAIMS.test(res.text),
+    `Response states current role/company, omits employment dates, and avoids disallowed claims for "${query}"`,
+    { text: res.text }
+  );
+  assert(
+    res.text.includes('React.js') &&
+      res.text.includes('MERN') &&
+      res.text.includes('RESTful APIs') &&
+      res.text.includes('SQL') &&
+      res.text.includes('MongoDB') &&
+      res.text.toLowerCase().includes('contact form'),
+    `Response highlights verified stack and invites contact form outreach for "${query}"`,
+    { text: res.text }
+  );
+});
+
+// 26. Sensitive Job-Change / Leaving Company Queries (Diplomatic & non-speculative)
+const jobChangeQueries = [
+  'Is Tinu planning to switch companies?',
+  'Will he leave Skyniche Technologies?',
+  'Is he looking to change his job?',
+  'Does he plan to quit his job?',
+  'Is he leaving his current role?'
+];
+jobChangeQueries.forEach((query) => {
+  const res = generateAIResponse(query);
+  assert(
+    res.intent === 'career_change',
+    `Job-change query routed to diplomatic career_change handler for "${query}"`,
+    { intent: res.intent }
+  );
+  assert(
+    res.text.includes('Skyniche Technologies') &&
+      res.text.includes('Junior Full Stack Developer') &&
+      !EMPLOYMENT_DATE_PATTERN.test(res.text) &&
+      !DISALLOWED_CAREER_CLAIMS.test(res.text) &&
+      res.text.toLowerCase().includes('contact form'),
+    `Job-change response is diplomatic, undated, and directs to contact form for "${query}"`,
+    { text: res.text }
+  );
+});
 
 console.log('\n====================================================');
 console.log(`📊 Test Summary: Total: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`);

@@ -49,32 +49,31 @@ export const profile = {
     company: "Skyniche Technologies",
     companyUrl: "https://skyniche.com/",
     period: "March 2026 – Present",
-    location: "Palakkad, Kerala, India",
+    location: "Ottapalam, Palakkad, Kerala, India",
     employmentType: "Full-time",
-    description: "Developing responsive and user-friendly web interfaces using React.js and JavaScript, building backend functionality using Node.js and Express.js, integrating RESTful APIs, and working with SQL databases for robust application performance."
+    description: "Developing and maintaining responsive full-stack web applications, building backend APIs and integrating frontend components, writing SQL queries for relational databases, and implementing CRUD operations and core application features."
   },
   experienceList: [
     {
       company: "Skyniche Technologies",
       position: "Junior Full Stack Developer",
       employmentType: "Full-time",
-      location: "Palakkad, Kerala, India",
+      location: "Ottapalam, Palakkad, Kerala, India",
       duration: "March 2026 – Present",
       startDate: "March 2026",
       endDate: "Present",
       isCurrent: true,
       description: [
-        "Developing responsive and user-friendly web interfaces using React.js and JavaScript.",
-        "Building backend functionality using Node.js and Express.js.",
-        "Developing and integrating RESTful APIs.",
-        "Working with SQL databases and handling application data.",
-        "Collaborating with team members to implement features, troubleshoot issues, and improve application performance."
+        "Develop and maintain responsive full-stack web applications.",
+        "Build backend APIs and integrate frontend components.",
+        "Write SQL queries and manage relational databases.",
+        "Implement CRUD operations and application functionalities."
       ],
       technologies: ["React.js", "JavaScript", "Node.js", "Express.js", "SQL", "HTML", "CSS"]
     },
     {
-      company: "Luminar Technolab",
-      position: "Full Stack Developer Intern",
+      company: "Luminar Technologies",
+      position: "Full Stack Developer (MEAN) Intern",
       employmentType: "Internship",
       location: "Kochi, Kerala, India · Remote",
       duration: "July 2025 – February 2026",
@@ -82,13 +81,13 @@ export const profile = {
       endDate: "February 2026",
       isCurrent: false,
       description: [
-        "Developed dynamic and responsive user interfaces using React.js and Angular.",
-        "Worked on backend development using Node.js and Express.js.",
-        "Built and integrated RESTful APIs.",
-        "Worked with MongoDB and Mongoose for database operations.",
-        "Gained practical experience in full-stack application development and debugging."
+        "Developed RESTful APIs using Node.js and Express.js.",
+        "Implemented JWT authentication and role-based access control.",
+        "Optimized MongoDB queries, indexes, and aggregation pipelines.",
+        "Integrated real-time notifications using Socket.IO.",
+        "Followed MVC architecture and ensured seamless API integration."
       ],
-      technologies: ["React.js", "Angular", "Node.js", "Express.js", "MongoDB", "Mongoose"]
+      technologies: ["Node.js", "Express.js", "MongoDB", "Angular", "Socket.IO", "JWT"]
     },
     {
       company: "Be Practical Tech Solutions",
@@ -126,8 +125,8 @@ export const profile = {
     }
   ],
   about: {
-    intro: "MERN Stack Developer with professional full-stack experience, skilled in building responsive web applications with modern JavaScript frameworks and scalable backend technologies.",
-    subIntro: "Experienced in developing dynamic UIs, creating RESTful APIs, and managing databases to deliver end-to-end solutions. Passionate about clean code, continuous learning, and contributing effectively within collaborative teams.",
+    intro: "MERN Stack Developer with professional experience in full-stack web application development and internship experience in MEAN stack technologies.",
+    subIntro: "Skilled in React.js, JavaScript (ES6+), Node.js, Express.js, MongoDB, SQL, RESTful APIs, JWT authentication, and Socket.IO with a strong focus on MVC architecture and scalable, maintainable web applications.",
     traits: [
       { id: 1, title: "Problem Solver", desc: "Turning complex challenges into elegant code" },
       { id: 2, title: "Quick Learner", desc: "Rapidly adapting to cutting-edge tech stacks" },

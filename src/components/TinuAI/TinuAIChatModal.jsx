@@ -1,17 +1,13 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Bot, 
-  User, 
-  Send, 
-  X, 
-  RotateCcw, 
-  Sparkles, 
-  ChevronRight, 
-  Loader2, 
-  Minimize2,
-  Cpu,
-  CornerDownLeft
+import {
+  Bot,
+  User,
+  Send,
+  X,
+  RotateCcw,
+  ChevronRight,
+  Loader2
 } from 'lucide-react';
 import { generateAIResponse } from '../../utils/aiEngine';
 import { aiKnowledge } from '../../data/aiKnowledge';
@@ -19,8 +15,18 @@ import { AIMessageContent } from './AIMessageContent';
 import { TinuDigitalClone } from './TinuDigitalClone';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
-const INITIAL_WELCOME = {
-  id: 'welcome',
+const STORAGE_MESSAGES_KEY = 'tinu_ai_messages_v1';
+const STORAGE_CONTEXT_KEY = 'tinu_ai_context_v1';
+
+const INITIAL_CONTEXT = {
+  lastIntent: null,
+  lastMatchedProjectId: null,
+  lastTopic: null,
+  turnCount: 0
+};
+
+const createWelcomeMessage = (id = 'welcome') => ({
+  id,
   sender: 'assistant',
   text: `Hello! 👋 I'm **MAX**, your standalone portfolio assistant.\n\n Ask me about Tinu's MERN projects, technology stack, internship experience, or availability!`,
   actions: [
@@ -35,29 +41,58 @@ const INITIAL_WELCOME = {
     "How can I contact him?"
   ],
   timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-};
+});
+
+function loadStoredJson(key, fallback) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 export const TinuAIChatModal = ({
   isOpen,
   onClose,
   onOpenResume,
   onSelectProject,
-  onThinkingChange
+  onThinkingChange,
+  pendingPrompt = null,
+  onConsumePendingPrompt
 }) => {
-  const [messages, setMessages] = useState([INITIAL_WELCOME]);
+  const [messages, setMessages] = useState(() => {
+    const stored = loadStoredJson(STORAGE_MESSAGES_KEY, null);
+    return Array.isArray(stored) && stored.length > 0 ? stored : [createWelcomeMessage()];
+  });
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [chatContext, setChatContext] = useState({
-    lastIntent: null,
-    lastMatchedProjectId: null,
-    lastTopic: null,
-    turnCount: 0
+  const [chatContext, setChatContext] = useState(() => {
+    const stored = loadStoredJson(STORAGE_CONTEXT_KEY, null);
+    return stored && typeof stored === 'object' ? { ...INITIAL_CONTEXT, ...stored } : INITIAL_CONTEXT;
   });
   const messagesEndRef = useRef(null);
   const scrollContainerRef = useRef(null);
   const lastUserMessageRef = useRef(null);
   const inputRef = useRef(null);
+  const msgSeqRef = useRef(0);
   const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(STORAGE_MESSAGES_KEY, JSON.stringify(messages));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [messages]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(STORAGE_CONTEXT_KEY, JSON.stringify(chatContext));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [chatContext]);
 
   // Smart auto-scroll:
   // - When chat first opens with only the default message, keep it scrolled to the very top (scrollTop = 0).
@@ -109,12 +144,14 @@ export const TinuAIChatModal = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  const handleSend = (textToSend) => {
+  const handleSend = useCallback((textToSend) => {
     const query = (textToSend || inputText).trim();
     if (!query || isTyping) return;
 
+    msgSeqRef.current += 1;
+    const userMsgId = `user-${msgSeqRef.current}`;
     const userMessage = {
-      id: `user-${Date.now()}`,
+      id: userMsgId,
       sender: 'user',
       text: query,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -125,15 +162,16 @@ export const TinuAIChatModal = ({
     setIsTyping(true);
     onThinkingChange?.(true);
 
-    // Natural brief local processing delay (350ms) to ensure smooth UX
+    // Natural brief local processing delay (380ms) to ensure smooth UX
     setTimeout(() => {
       const response = generateAIResponse(query, chatContext);
       if (response.context) {
         setChatContext(response.context);
       }
 
+      msgSeqRef.current += 1;
       const assistantMessage = {
-        id: `ai-${Date.now()}`,
+        id: `ai-${msgSeqRef.current}`,
         sender: 'assistant',
         text: response.text,
         actions: response.actions || [],
@@ -145,7 +183,15 @@ export const TinuAIChatModal = ({
       setIsTyping(false);
       onThinkingChange?.(false);
     }, 380);
-  };
+  }, [inputText, isTyping, chatContext, onThinkingChange]);
+
+  // Auto-send proactive section prompt when launched from the companion bubble
+  useEffect(() => {
+    if (isOpen && pendingPrompt && !isTyping) {
+      handleSend(pendingPrompt);
+      onConsumePendingPrompt?.();
+    }
+  }, [isOpen, pendingPrompt, isTyping, handleSend, onConsumePendingPrompt]);
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -162,6 +208,9 @@ export const TinuAIChatModal = ({
       if (el) {
         el.scrollIntoView({ behavior: 'smooth' });
       }
+      if (typeof window !== 'undefined' && window.innerWidth < 640) {
+        onClose?.();
+      }
     } else if (action.type === 'open_resume') {
       onOpenResume?.();
     } else if (action.type === 'view_project' && action.projectId) {
@@ -176,19 +225,15 @@ export const TinuAIChatModal = ({
   };
 
   const handleClearChat = () => {
-    setChatContext({
-      lastIntent: null,
-      lastMatchedProjectId: null,
-      lastTopic: null,
-      turnCount: 0
-    });
-    setMessages([
-      {
-        ...INITIAL_WELCOME,
-        id: `welcome-${Date.now()}`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      }
-    ]);
+    msgSeqRef.current += 1;
+    setChatContext(INITIAL_CONTEXT);
+    setMessages([createWelcomeMessage(`welcome-${msgSeqRef.current}`)]);
+    try {
+      sessionStorage.removeItem(STORAGE_MESSAGES_KEY);
+      sessionStorage.removeItem(STORAGE_CONTEXT_KEY);
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   if (!isOpen) return null;

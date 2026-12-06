@@ -1,10 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, X, ArrowRight, Compass } from 'lucide-react';
+import { X, Compass } from 'lucide-react';
 import { TinuDigitalClone } from './TinuDigitalClone';
 import { useRobotMovement } from './useRobotMovement';
 import { useProactivePrompt } from './useProactivePrompt';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+
+const SECTION_STARTER_QUERIES = {
+  hero: 'Tell me about Tinu',
+  about: 'Tell me about Tinu',
+  skills: 'What technologies does he use?',
+  projects: 'Explore his projects',
+  journey: 'Tell me about his experience',
+  lab: 'What is in the learning lab?',
+  blog: 'Tell me about his blog articles',
+  contact: 'How can I contact him?',
+  footer: 'Show me his resume'
+};
 
 /**
  * TypewriterMessage: Types out the character's proactive message character-by-character
@@ -14,7 +26,6 @@ const TypewriterMessage = ({ text = '', onComplete }) => {
   const [displayedText, setDisplayedText] = useState('');
 
   useEffect(() => {
-    setDisplayedText('');
     let idx = 0;
     const interval = setInterval(() => {
       idx += 1;
@@ -45,7 +56,7 @@ const TypewriterMessage = ({ text = '', onComplete }) => {
  * - Gentle floating while idle with smooth hover scaling.
  * - Entire character container is interactive and opens the Tinu AI chat modal.
  */
-export const TinuAILauncher = ({ isOpen, onToggle, isModalOpen = false, isThinking = false }) => {
+export const TinuAILauncher = ({ isOpen, onToggle, onAskPrompt, isModalOpen = false, isThinking = false }) => {
   const shouldReduceMotion = useReducedMotion();
   const [isHovered, setIsHovered] = useState(false);
 
@@ -65,7 +76,14 @@ export const TinuAILauncher = ({ isOpen, onToggle, isModalOpen = false, isThinki
     activeSectionId,
     isChatOpen: isOpen,
     isModalOpen,
-    onOpenChat: () => onToggle(true)
+    onOpenChat: () => {
+      const starterQuery = SECTION_STARTER_QUERIES[activeSectionId];
+      if (onAskPrompt && starterQuery) {
+        onAskPrompt(starterQuery);
+      } else {
+        onToggle(true);
+      }
+    }
   });
 
   // Dynamic positioning logic for speech bubble relative to viewport
@@ -155,7 +173,10 @@ export const TinuAILauncher = ({ isOpen, onToggle, isModalOpen = false, isThinki
                         {promptMessage || "Hey! Need any help? 👋"}
                       </span>
                     ) : (
-                      <TypewriterMessage text={promptMessage || "Hey! Need any help? 👋"} />
+                      <TypewriterMessage
+                        key={promptMessage}
+                        text={promptMessage || "Hey! Need any help? 👋"}
+                      />
                     )}
                   </div>
 

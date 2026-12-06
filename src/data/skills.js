@@ -35,6 +35,7 @@ export const skillsData = {
       skills: [
         { name: "MongoDB", level: "Advanced", icon: "Database" },
         { name: "Mongoose ODM", level: "Advanced", icon: "HardDrive" },
+        { name: "SQL (Relational Databases)", level: "Intermediate", icon: "Database" },
         { name: "Schema Modeling & Indexing", level: "Advanced", icon: "Grid" },
         { name: "Data Aggregation Pipelines", level: "Advanced", icon: "GitBranch" },
       ]

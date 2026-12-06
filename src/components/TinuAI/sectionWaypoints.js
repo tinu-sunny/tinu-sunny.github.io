@@ -14,7 +14,6 @@ export const SECTION_ORDER = [
   'projects',
   'journey',
   'lab',
-  'achievements',
   'blog',
   'contact',
   'footer'

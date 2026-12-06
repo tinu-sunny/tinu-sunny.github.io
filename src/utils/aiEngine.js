@@ -39,7 +39,7 @@ export function normalizeText(text) {
 
   // 3. Strip ASCII & Unicode punctuation and decorative emojis
   normalized = normalized
-    .replace(/[.,\/#!$%\^&\*;:{}=\-_~()?"'¡¿।、。！？،؟]/g, ' ')
+    .replace(/[.,/#!$%^&*;:{}=\-_~()?"'¡¿।、。！？،؟]/g, ' ')
     .replace(/\p{Extended_Pictographic}/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -151,21 +151,67 @@ function findMatchingProject(normalized) {
         return project;
       }
     }
+
+    if (project.id === 'life-drop') {
+      if (
+        hasWord(normalized, 'lifedrop') ||
+        hasPhrase(normalized, 'life drop') ||
+        hasPhrase(normalized, 'blood donor') ||
+        hasPhrase(normalized, 'blood donation') ||
+        hasPhrase(normalized, 'donor platform')
+      ) {
+        return project;
+      }
+    }
+
+    if (project.id === 'book-store') {
+      if (
+        hasWord(normalized, 'bookstore') ||
+        hasPhrase(normalized, 'book store') ||
+        hasPhrase(normalized, 'book app') ||
+        hasPhrase(normalized, 'buy and sell books')
+      ) {
+        return project;
+      }
+    }
+
+    if (project.id === 'cinematic-portfolio') {
+      if (
+        hasPhrase(normalized, 'cinematic portfolio') ||
+        hasPhrase(normalized, 'cinematic developer portfolio') ||
+        hasPhrase(normalized, 'portfolio website') ||
+        hasPhrase(normalized, 'this portfolio') ||
+        hasPhrase(normalized, 'this website')
+      ) {
+        return project;
+      }
+    }
   }
 
   return null;
 }
 
 /**
- * Checks if query is referencing the contextual project via pronouns or follow-up phrasing.
+ * Checks if query is referencing the contextual project via pronouns or follow-up phrasing
+ * (supports English and multilingual follow-ups).
  */
 function isProjectFollowupQuery(normalized) {
+  const asciiNorm = stripDiacritics(normalized);
   const followupPatterns = [
     /\b(it|its|that|this|the project|the app|that project|that app|this project|this app)\b/i,
     /\b(tell me more|what else|more details|tell more|elaborate)\b/i,
-    /\b(other projects?|another project|what else has he built|what else has he done)\b/i
+    /\b(other projects?|another project|what else has he built|what else has he done)\b/i,
+    /\b(este proyecto|ese proyecto|esa app|base de datos|mas detalles|otros proyectos|ce projet|cet outil|base de donnees|autres projets|dieses projekt|datenbank|andere projekte|esse projeto|banco de dados|outros projetos|is project|iske bare|athinte|itu)\b/i,
+    /(डेटाबेस|अधिक जानकारी|अन्य प्रोजेक्ट|ഡാറ്റാബേസ്|കൂടുതൽ വിവരങ്ങൾ|മറ്റ് പ്രോജക്ടുകൾ|قواعد البيانات|مشاريع أخرى|数据库|其他项目|データベース|他のプロジェクト|데이터베이스|다른 프로젝트)/
   ];
-  return followupPatterns.some((pattern) => pattern.test(normalized));
+  return followupPatterns.some((pattern) => pattern.test(asciiNorm) || pattern.test(normalized));
+}
+
+/**
+ * Strips Latin combining diacritics (e.g. "educación" -> "educacion").
+ */
+function stripDiacritics(text) {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
 /**
@@ -173,10 +219,7 @@ function isProjectFollowupQuery(normalized) {
  * diacritics and collapsing consecutive duplicate letters (e.g. "hiii" -> "hi").
  */
 function normalizeGreetingLatin(text) {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/([a-z])\1+/g, '$1');
+  return stripDiacritics(text).replace(/([a-z])\1+/g, '$1');
 }
 
 const LATIN_GREETINGS = [
@@ -564,12 +607,331 @@ function buildTimeAwareGreetingText(greetingMatch, now = new Date()) {
 
       const jokeLine = jokes[greetedPeriod]?.[actual.period];
       if (jokeLine) {
-        return `${salutation}! ${emoji} ${jokeLine}\n\nI'm **Tinu AI** — feel free to ask about Tinu's **MERN projects**, **technical skills**, **work experience**, or **contact info**!`;
+        return `${salutation}! ${emoji} ${jokeLine}\n\nI'm **MAX** — feel free to ask about Tinu's **MERN projects**, **technical skills**, **work experience**, or **contact info**!`;
       }
     }
   }
 
-  return `${salutation}! ${emoji} I'm **Tinu AI**, Tinu Sunny's local portfolio assistant.\n\nI can help you explore his **MERN stack projects**, **technical skills**, **work experience**, **certifications**, or **contact info**.\n\nWhat would you like to discover first?`;
+  return `${salutation}! ${emoji} I'm **MAX**, Tinu Sunny's standalone portfolio assistant.\n\nI can help you explore his **MERN stack projects**, **technical skills**, **work experience**, **tech journal**, or **contact info**.\n\nWhat would you like to discover first?`;
+}
+
+const LANGUAGE_INTROS = {
+  ml: 'തീർച്ചയായും! ഇതാ വിവരങ്ങൾ:',
+  hi: 'बिल्कुल! यहाँ जानकारी है:',
+  ta: 'நிச்சயமாக! விவரங்கள் இதோ:',
+  ar: 'بكل سرور! إليك التفاصيل:',
+  es: '¡Claro! Aquí tienes los detalles:',
+  fr: 'Bien sûr ! Voici les détails :',
+  de: 'Gerne! Hier sind die Details:',
+  pt: 'Claro! Aqui estão os detalhes:',
+  zh: '当然！以下是详细信息：',
+  ja: 'もちろん！詳細はこちらです：',
+  ko: '물론이죠! 자세한 내용은 다음과 같습니다:'
+};
+
+const MULTILINGUAL_INTENT_RULES = [
+  {
+    intent: 'about',
+    byLang: {
+      ml: ['ടിനുവിനെക്കുറിച്ച്', 'ആരാണ് ടിനു', 'ടിനു ഇപ്പോൾ എന്താണ് ചെയ്യുന്നത്', 'tinuvine kurichu', 'tinu ine kurichu', 'tinu aaranu', 'tinu aranu', 'tinu ippol enthanu cheyyunnath', 'parichayappedu'],
+      hi: ['टिनू कौन है', 'टिनू के बारे में', 'टिनू अभी क्या कर रहा है', 'tinu kaun hai', 'tinu ke bare mein', 'tinu ke baare me', 'tinu abhi kya kar raha hai', 'apne baare mein', 'parichay'],
+      ta: ['டினு யார்', 'டினுவை பற்றி', 'tinu yaar'],
+      ar: ['من هو تينو', 'عن تينو', 'ماذا يفعل تينو', 'عرفني بنفسك'],
+      es: ['quien es tinu', 'sobre tinu', 'acerca de tinu', 'que esta haciendo tinu', 'que hace tinu', 'presentate'],
+      fr: ['qui est tinu', 'a propos de tinu', 'que fait tinu', 'presente toi'],
+      de: ['wer ist tinu', 'uber tinu', 'was macht tinu'],
+      pt: ['quem e tinu', 'sobre o tinu', 'o que tinu faz'],
+      zh: ['谁是tinu', '关于tinu', 'tinu现在做什么', '介绍一下'],
+      ja: ['tinuについて', 'tinuとは', 'tinuは何をしていますか'],
+      ko: ['티누 소개', '티누가 누구', '티누는 지금 무엇을 하나요']
+    }
+  },
+  {
+    intent: 'capabilities',
+    byLang: {
+      ml: ['എന്തൊക്കെ ചെയ്യാൻ കഴിയും', 'enthellam cheyyan kazhiyum', 'website undakkan kazhiyumo', 'app undakkan kazhiyumo'],
+      hi: ['क्या बना सकते हैं', 'kya bana sakta hai', 'website bana sakta hai'],
+      ar: ['ماذا يستطيع أن يبني', 'هل يستطيع بناء موقع'],
+      es: ['que puede construir', 'puede hacer una web', 'que sabe hacer'],
+      fr: ['que peut il construire', 'peut il creer un site'],
+      de: ['was kann er bauen'],
+      pt: ['o que ele pode construir']
+    }
+  },
+  {
+    intent: 'skills_frontend',
+    byLang: {
+      ml: ['ഫ്രണ്ട്എൻഡ്'],
+      hi: ['फ्रंटएंड'],
+      ar: ['الواجهة الأمامية'],
+      es: ['desarrollo frontend']
+    }
+  },
+  {
+    intent: 'skills_backend',
+    byLang: {
+      ml: ['ബാക്ക്എൻഡ്'],
+      hi: ['बैकएंड'],
+      ar: ['الخلفية'],
+      es: ['desarrollo backend']
+    }
+  },
+  {
+    intent: 'skills_database',
+    byLang: {
+      ml: ['ഡാറ്റാബേസ്'],
+      hi: ['डेटाबेस'],
+      ar: ['قواعد البيانات'],
+      es: ['bases de datos', 'base de datos'],
+      fr: ['base de donnees', 'bases de donnees'],
+      de: ['datenbank', 'datenbanken'],
+      pt: ['banco de dados'],
+      zh: ['数据库'],
+      ja: ['データベース'],
+      ko: ['데이터베이스']
+    }
+  },
+  {
+    intent: 'skills_tools',
+    byLang: {
+      ml: ['ടൂളുകൾ'],
+      hi: ['टूल्स'],
+      ar: ['أدوات'],
+      es: ['herramientas'],
+      fr: ['outils'],
+      de: ['werkzeuge'],
+      pt: ['ferramentas']
+    }
+  },
+  {
+    intent: 'skills_overview',
+    byLang: {
+      ml: ['സാങ്കേതികവിദ്യകൾ', 'സ്കിൽസ്', 'കഴിവുകൾ', 'kazhivukal', 'technologies enthellam', 'enthellam ariyam'],
+      hi: ['कौशल', 'स्किल्स', 'तकनीक', 'kaunsi technology', 'kya aata hai'],
+      ta: ['திறன்கள்', 'தொழில்நுட்பம்'],
+      ar: ['مهارات', 'المهارات', 'التقنيات'],
+      es: ['habilidades', 'tecnologias', 'lenguajes'],
+      fr: ['competences', 'quelles technologies', 'technologie'],
+      de: ['fahigkeiten', 'kenntnisse', 'technologien'],
+      pt: ['habilidades', 'tecnologias'],
+      zh: ['技能', '技术栈'],
+      ja: ['スキル', '技術'],
+      ko: ['기술', '스택']
+    }
+  },
+  {
+    intent: 'projects_overview',
+    byLang: {
+      ml: ['പ്രോജക്ടുകൾ', 'പ്രൊജക്ടുകൾ', 'projectukal', 'projectugal', 'enthellam project'],
+      hi: ['प्रोजेक्ट्स', 'प्रोजेक्ट', 'परियोजनाएं', 'kya banaya hai'],
+      ta: ['திட்டங்கள்'],
+      ar: ['مشاريع', 'المشاريع', 'أعماله'],
+      es: ['proyectos', 'portafolio'],
+      fr: ['projets'],
+      de: ['projekte'],
+      pt: ['projetos'],
+      zh: ['项目', '作品集'],
+      ja: ['プロジェクト'],
+      ko: ['프로젝트']
+    }
+  },
+  {
+    intent: 'experience',
+    byLang: {
+      ml: ['ജോലി', 'അനുഭവം', 'ഇന്റേൺഷിപ്പ്', 'joliyum anubhavavum', 'anubhavam', 'evide work'],
+      hi: ['अनुभव', 'काम', 'इंटर्नशिप', 'नौकरी', 'anubhav', 'kahan kaam kiya'],
+      ta: ['அனுபவம்', 'வேலை'],
+      ar: ['الخبرة', 'خبرة العمل', 'التدريب'],
+      es: ['experiencia', 'experiencia laboral', 'practicas', 'donde ha trabajado'],
+      fr: ['expérience', 'experience professionnelle', 'son experience', 'parcours', 'son stage', 'ses stages'],
+      de: ['berufserfahrung', 'erfahrung', 'praktikum'],
+      pt: ['experiência', 'experiencia profissional', 'estagio'],
+      zh: ['工作经验', '经历'],
+      ja: ['職歴', '経験'],
+      ko: ['경력', '인턴']
+    }
+  },
+  {
+    intent: 'education',
+    byLang: {
+      ml: ['വിദ്യാഭ്യാസം', 'പഠനം', 'ഡിഗ്രി', 'padanam', 'vidyabhyasam', 'evide padichu'],
+      hi: ['शिक्षा', 'डिग्री', 'पढ़ाई', 'padhai', 'kahan se padha'],
+      ta: ['கல்வி', 'பட்டம்'],
+      ar: ['التعليم', 'الدراسة'],
+      es: ['educacion', 'estudios', 'universidad', 'donde estudio'],
+      fr: ['sa formation', 'etudes', 'diplome'],
+      de: ['ausbildung', 'studium', 'abschluss'],
+      pt: ['educacao', 'formacao'],
+      zh: ['学历', '教育'],
+      ja: ['学歴'],
+      ko: ['학력']
+    }
+  },
+  {
+    intent: 'certifications',
+    byLang: {
+      ml: ['സർട്ടിഫിക്കറ്റുകൾ'],
+      hi: ['प्रमाणपत्र', 'सर्टिफिकेट'],
+      ta: ['சான்றிதழ்கள்'],
+      ar: ['الشهادات'],
+      es: ['certificaciones', 'certificados'],
+      fr: ['certificats'],
+      de: ['zertifikate'],
+      pt: ['certificacoes'],
+      zh: ['证书'],
+      ja: ['資格'],
+      ko: ['자격증']
+    }
+  },
+  {
+    intent: 'learning_lab',
+    byLang: {
+      ml: ['ലേണിംഗ് ലാബ്'],
+      hi: ['लर्निंग लैब'],
+      ar: ['مختبر التعلم'],
+      es: ['laboratorio de aprendizaje']
+    }
+  },
+  {
+    intent: 'blog',
+    byLang: {
+      ml: ['ബ്ലോഗ്', 'ലേഖനങ്ങൾ'],
+      hi: ['ब्लॉग', 'लेख'],
+      ar: ['المدونة', 'مقالات'],
+      es: ['articulos'],
+      fr: ['ses articles'],
+      de: ['artikel'],
+      pt: ['artigos'],
+      zh: ['博客'],
+      ja: ['記事'],
+      ko: ['블로그']
+    }
+  },
+  {
+    intent: 'resume',
+    byLang: {
+      ml: ['റെസ്യൂമെ', 'ബയോഡാറ്റ', 'biodata'],
+      hi: ['रिज्यूमे', 'बायोडाटा'],
+      ta: ['ரெஸ்யூம்'],
+      ar: ['السيرة الذاتية'],
+      es: ['su curriculum', 'ver curriculum', 'hoja de vida'],
+      de: ['lebenslauf'],
+      pt: ['curriculo'],
+      zh: ['简历'],
+      ja: ['履歴書'],
+      ko: ['이력서']
+    }
+  },
+  {
+    intent: 'contact',
+    byLang: {
+      ml: ['ബന്ധപ്പെടാൻ', 'ഇമെയിൽ', 'ഫോൺ', 'bandhappadan', 'vilikkan', 'contact cheyyan'],
+      hi: ['संपर्क', 'ईमेल', 'फोन', 'sampark', 'contact kaise kare'],
+      ta: ['தொடர்பு', 'மின்னஞ்சல்'],
+      ar: ['تواصل', 'التواصل', 'البريد الإلكتروني'],
+      es: ['contacto', 'contactar', 'correo'],
+      fr: ['contacter', 'coordonnees', 'courriel'],
+      de: ['kontakt', 'kontaktieren'],
+      pt: ['contato', 'entrar em contato'],
+      zh: ['联系', '联系方式'],
+      ja: ['連絡先', 'お問い合わせ'],
+      ko: ['연락처']
+    }
+  },
+  {
+    intent: 'availability',
+    byLang: {
+      ml: ['ജോലിക്ക് ലഭ്യമാണോ', 'hire cheyyan pattuo', 'available aano'],
+      hi: ['काम के लिए उपलब्ध', 'hire kar sakte hai'],
+      ta: ['வேலைக்கு தயாரா'],
+      ar: ['متاح للعمل', 'توظيف'],
+      es: ['disponible', 'contratar'],
+      fr: ['disponible', 'embaucher'],
+      de: ['verfugbar', 'einstellen'],
+      pt: ['disponivel', 'contratar'],
+      zh: ['求职', '可以雇用'],
+      ja: ['採用'],
+      ko: ['채용']
+    }
+  },
+  {
+    intent: 'help',
+    byLang: {
+      ml: ['സഹായം', 'sahayam'],
+      hi: ['मदद', 'सहायता', 'madad'],
+      ta: ['உதவி'],
+      ar: ['مساعدة'],
+      es: ['ayuda'],
+      fr: ['aide'],
+      de: ['hilfe'],
+      pt: ['ajuda'],
+      zh: ['帮助'],
+      ja: ['ヘルプ'],
+      ko: ['도움말']
+    }
+  }
+];
+
+/**
+ * Detects script language from non-Latin Unicode ranges when present.
+ */
+function detectScriptLanguage(text) {
+  if (/[\u0D00-\u0D7F]/.test(text)) return 'ml';
+  if (/[\u0900-\u097F]/.test(text)) return 'hi';
+  if (/[\u0B80-\u0BFF]/.test(text)) return 'ta';
+  if (/[\u0600-\u06FF]/.test(text)) return 'ar';
+  if (/[\u3040-\u30FF]/.test(text)) return 'ja';
+  if (/[\uAC00-\uD7AF]/.test(text)) return 'ko';
+  if (/[\u4E00-\u9FFF]/.test(text)) return 'zh';
+  return null;
+}
+
+/**
+ * Checks whether a Latin or non-Latin term matches normalized query text.
+ */
+function matchesMultilingualTerm(asciiNorm, rawNorm, term) {
+  const isAscii = /^[\x20-\x7F]+$/.test(term);
+  if (isAscii) {
+    return hasWord(asciiNorm, term) || new RegExp(`(^|\\s)${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`).test(asciiNorm);
+  }
+  return rawNorm.includes(term.toLowerCase());
+}
+
+/**
+ * Scores multilingual portfolio queries and returns the detected language code if any.
+ */
+function scoreMultilingualIntents(normalized, addScore) {
+  const asciiNorm = stripDiacritics(normalized);
+  let detectedLang = detectScriptLanguage(normalized);
+
+  for (const rule of MULTILINGUAL_INTENT_RULES) {
+    for (const [lang, terms] of Object.entries(rule.byLang)) {
+      for (const term of terms) {
+        if (matchesMultilingualTerm(asciiNorm, normalized, term)) {
+          addScore(rule.intent, 88);
+          if (!detectedLang) {
+            detectedLang = lang;
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  return detectedLang;
+}
+
+/**
+ * Prepends a concise localized intro line when a non-English language was detected.
+ */
+function withLanguageIntro(response, lang) {
+  if (!lang || !LANGUAGE_INTROS[lang] || !response?.text) {
+    return response;
+  }
+  return {
+    ...response,
+    text: `${LANGUAGE_INTROS[lang]}\n\n${response.text}`
+  };
 }
 
 /**
@@ -580,12 +942,15 @@ const CONFIDENCE_THRESHOLD = 35;
 /**
  * Computes confidence scores for each intent candidate.
  */
-function scoreIntents(normalized, context) {
+function scoreIntents(normalized) {
   const scores = {};
 
   const addScore = (intent, points) => {
     scores[intent] = (scores[intent] || 0) + points;
   };
+
+  // 0. MULTILINGUAL PORTFOLIO QUERIES
+  const detectedLang = scoreMultilingualIntents(normalized, addScore);
 
   // 1. GREETING (supports elongated spellings & multilingual greetings)
   const greetingMatch = matchGreeting(normalized);
@@ -666,7 +1031,7 @@ function scoreIntents(normalized, context) {
     addScore('capabilities', 75);
   }
 
-  // 3. ABOUT / BIO / WHO IS TINU
+  // 3. ABOUT / BIO / CURRENT STATUS / PROFESSIONAL BACKGROUND
   // MUST NOT match bare "about" inside other sentences (e.g. "tell me about his databases")
   const aboutExact = [
     'who is tinu',
@@ -678,9 +1043,30 @@ function scoreIntents(normalized, context) {
     'background of tinu',
     'who is this developer',
     'give me an overview of tinu',
-    'tell me about his background'
+    'tell me about his background',
+    'professional background',
+    'professional status',
+    'current employment',
+    'what is tinu doing',
+    'what is he doing',
+    'what does tinu do',
+    'what does he do',
+    'what is his current status',
+    'what is his current job',
+    'what is tinus current job',
+    'what is tinu s current job',
+    'what is his job',
+    'what is his profession',
+    'current status',
+    'career status',
+    'tell me about his career',
+    'is tinu working',
+    'is he working',
+    'is tinu currently working',
+    'is he currently working',
+    'is he employed'
   ];
-  if (normalized === 'about' || normalized === 'about me' || normalized === 'about tinu') {
+  if (normalized === 'about' || normalized === 'about me' || normalized === 'about tinu' || normalized === 'career' || normalized === 'status') {
     addScore('about', 95);
   } else {
     for (const phrase of aboutExact) {
@@ -770,11 +1156,32 @@ function scoreIntents(normalized, context) {
   // Avoid capturing "experience with React/Node" as career experience
   const hasTechExperienceInquiry = hasWord(normalized, 'react') || hasWord(normalized, 'node') || hasWord(normalized, 'express') || hasWord(normalized, 'mongodb');
   if (!hasTechExperienceInquiry) {
-    const experiencePhrases = ['work experience', 'internship', 'intern', 'skyniche', 'skyniche technologies', 'lumina', 'employment', 'career history', 'where has he worked', 'industry experience', 'past roles'];
+    const experiencePhrases = [
+      'work experience',
+      'internship',
+      'intern',
+      'skyniche',
+      'skyniche technologies',
+      'luminar',
+      'luminar technologies',
+      'luminar technolab',
+      'lumina',
+      'be practical',
+      'be practical tech solutions',
+      'employment',
+      'career history',
+      'where has he worked',
+      'where is he working',
+      'where is tinu working',
+      'current role',
+      'current job',
+      'industry experience',
+      'past roles'
+    ];
     for (const phrase of experiencePhrases) {
       if (hasPhrase(normalized, phrase)) addScore('experience', 85);
     }
-    if ((hasWord(normalized, 'experience') || hasWord(normalized, 'internship') || hasWord(normalized, 'skyniche') || hasWord(normalized, 'lumina')) && !hasWord(normalized, 'available')) {
+    if ((hasWord(normalized, 'experience') || hasWord(normalized, 'internship') || hasWord(normalized, 'skyniche') || hasWord(normalized, 'luminar') || hasWord(normalized, 'lumina')) && !hasWord(normalized, 'available')) {
       addScore('experience', 70);
     }
   }
@@ -824,7 +1231,7 @@ function scoreIntents(normalized, context) {
     addScore('contact', 70);
   }
 
-  // 16. AVAILABILITY & HIRING
+  // 16. AVAILABILITY & COLLABORATION
   const hirePhrases = [
     'hire',
     'hiring',
@@ -838,21 +1245,96 @@ function scoreIntents(normalized, context) {
     'open to full time',
     'available for employment',
     'hire him',
-    'available'
+    'available',
+    'collaborate',
+    'collaboration'
   ];
   for (const phrase of hirePhrases) {
     if (hasPhrase(normalized, phrase)) addScore('availability', 85);
   }
-  if (hasWord(normalized, 'hire') || hasWord(normalized, 'available') || hasWord(normalized, 'availability')) {
+  if (hasWord(normalized, 'hire') || hasWord(normalized, 'available') || hasWord(normalized, 'availability') || hasWord(normalized, 'collaborate') || hasWord(normalized, 'collaboration')) {
     addScore('availability', 75);
   }
 
-  // 17. HELP & COMMANDS
+  // 16B. DIPLOMATIC CAREER / JOB-CHANGE INQUIRIES
+  const careerChangePhrases = [
+    'switch companies',
+    'switch company',
+    'switch jobs',
+    'switch job',
+    'switch roles',
+    'change companies',
+    'change company',
+    'change jobs',
+    'change job',
+    'leave his job',
+    'leave his current job',
+    'leave his role',
+    'leave his current role',
+    'leave skyniche',
+    'leaving skyniche',
+    'quit his job',
+    'quitting',
+    'resign',
+    'looking for a new job',
+    'looking to switch',
+    'looking to change',
+    'planning to leave',
+    'planning to switch',
+    'planning to change',
+    'job change'
+  ];
+  for (const phrase of careerChangePhrases) {
+    if (hasPhrase(normalized, phrase)) addScore('career_change', 200);
+  }
+  if (
+    (hasWord(normalized, 'leave') ||
+      hasWord(normalized, 'leaving') ||
+      hasWord(normalized, 'switch') ||
+      hasWord(normalized, 'change') ||
+      hasWord(normalized, 'quit') ||
+      hasWord(normalized, 'quitting')) &&
+    (hasWord(normalized, 'company') ||
+      hasWord(normalized, 'companies') ||
+      hasWord(normalized, 'job') ||
+      hasWord(normalized, 'jobs') ||
+      hasWord(normalized, 'role') ||
+      hasWord(normalized, 'skyniche'))
+  ) {
+    addScore('career_change', 200);
+  }
+
+  // 17. BLOG / TECH JOURNAL
+  const blogPhrases = [
+    'tech journal',
+    'technologies journal',
+    'blog',
+    'articles',
+    'posts',
+    'what does he write',
+    'writes about',
+    'write about',
+    'technical writing'
+  ];
+  for (const phrase of blogPhrases) {
+    if (hasPhrase(normalized, phrase)) addScore('blog', 90);
+  }
+  if (
+    hasWord(normalized, 'blog') ||
+    hasWord(normalized, 'articles') ||
+    hasWord(normalized, 'journal') ||
+    ((hasWord(normalized, 'write') || hasWord(normalized, 'writes')) &&
+      (hasWord(normalized, 'he') || hasWord(normalized, 'tinu') || hasWord(normalized, 'topics')))
+  ) {
+    addScore('blog', 80);
+  }
+
+  // 18. HELP & COMMANDS
   if (['help', 'commands', 'what can you do', 'options', 'how to use', 'help me'].some(w => normalized === w || hasPhrase(normalized, w))) {
     addScore('help', 85);
   }
 
-  return scores;
+  return { scores, detectedLang };
 }
 
 /**
@@ -860,9 +1342,20 @@ function scoreIntents(normalized, context) {
  */
 function handleProjectFollowup(normalized, project) {
   if (!project) return null;
+  const asciiNorm = stripDiacritics(normalized);
 
   // Question about the project's database
-  if (hasWord(normalized, 'database') || hasWord(normalized, 'db') || hasWord(normalized, 'storage') || hasWord(normalized, 'mongodb')) {
+  if (
+    hasWord(asciiNorm, 'database') ||
+    hasWord(asciiNorm, 'db') ||
+    hasWord(asciiNorm, 'storage') ||
+    hasWord(asciiNorm, 'mongodb') ||
+    hasPhrase(asciiNorm, 'base de datos') ||
+    hasPhrase(asciiNorm, 'base de donnees') ||
+    hasPhrase(asciiNorm, 'banco de dados') ||
+    hasWord(asciiNorm, 'datenbank') ||
+    /(डेटाबेस|ഡാറ്റാബേസ്|قواعد البيانات|数据库|データベース|데이터베이스)/.test(normalized)
+  ) {
     const dbTechs = project.technologies.filter(t => /mongo|sql|db|store/i.test(t));
     const dbName = dbTechs.length > 0 ? dbTechs.join(', ') : 'MongoDB';
     return {
@@ -886,7 +1379,15 @@ function handleProjectFollowup(normalized, project) {
   }
 
   // Question about technologies or stack of that project
-  if (hasWord(normalized, 'technologies') || hasWord(normalized, 'tech') || hasWord(normalized, 'stack') || hasWord(normalized, 'tools')) {
+  if (
+    hasWord(asciiNorm, 'technologies') ||
+    hasWord(asciiNorm, 'tech') ||
+    hasWord(asciiNorm, 'stack') ||
+    hasWord(asciiNorm, 'tools') ||
+    hasWord(asciiNorm, 'tecnologias') ||
+    hasWord(asciiNorm, 'technologien') ||
+    /(तकनीक|സാങ്കേതികവിദ്യകൾ|التقنيات|技术|技術|기술)/.test(normalized)
+  ) {
     return {
       text: `### ${project.title} — Technology Stack\n\n**${project.title}** was built with:\n\n${project.technologies.map(t => `• **${t}**`).join('\n')}\n\n**Category:** ${project.category} • **Key Metric:** ${project.metrics}`,
       actions: [
@@ -917,7 +1418,16 @@ function handleProjectFollowup(normalized, project) {
   }
 
   // Question about "what else can it do" / "tell me more" / problem & solution
-  if (hasPhrase(normalized, 'tell me more') || hasPhrase(normalized, 'what else') || hasWord(normalized, 'problem') || hasWord(normalized, 'solution') || hasWord(normalized, 'metrics')) {
+  if (
+    hasPhrase(asciiNorm, 'tell me more') ||
+    hasPhrase(asciiNorm, 'what else') ||
+    hasWord(asciiNorm, 'problem') ||
+    hasWord(asciiNorm, 'solution') ||
+    hasWord(asciiNorm, 'metrics') ||
+    hasPhrase(asciiNorm, 'mas detalles') ||
+    hasPhrase(asciiNorm, 'plus de details') ||
+    /(अधिक जानकारी|കൂടുതൽ വിവരങ്ങൾ|مزيد من التفاصيل|更多详情|詳細|자세히)/.test(normalized)
+  ) {
     return {
       text: `### Deep Dive: ${project.title}\n\n**The Problem:**\n${project.problem}\n\n**The Solution:**\n${project.solution}\n\n**Demonstrated Impact:**\n${project.metrics}\n\n**Stack:** ${project.technologies.join(', ')}`,
       actions: [
@@ -933,7 +1443,16 @@ function handleProjectFollowup(normalized, project) {
   }
 
   // "What other projects has he done" / "other work"
-  if (hasWord(normalized, 'other') || hasWord(normalized, 'another') || hasWord(normalized, 'else')) {
+  if (
+    hasWord(asciiNorm, 'other') ||
+    hasWord(asciiNorm, 'another') ||
+    hasWord(asciiNorm, 'else') ||
+    hasWord(asciiNorm, 'otros') ||
+    hasWord(asciiNorm, 'autres') ||
+    hasWord(asciiNorm, 'andere') ||
+    hasWord(asciiNorm, 'outros') ||
+    /(अन्य प्रोजेक्ट|മറ്റ് പ്രോജക്ടുകൾ|مشاريع أخرى|其他项目|他のプロジェクト|다른 프로젝트)/.test(normalized)
+  ) {
     const otherProjects = aiKnowledge.projects.filter(p => p.id !== project.id);
     return {
       text: `### Other Featured Projects by Tinu\n\nIn addition to **${project.title}**, Tinu has developed:\n\n${otherProjects.map(p => `• **${p.title}** (${p.category}) — *${p.tagline}*`).join('\n')}`,
@@ -980,6 +1499,8 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
     };
   }
 
+  const scriptLang = detectScriptLanguage(normalized);
+
   // 1. Direct Project Entity Matching (Highest Priority)
   const matchedProject = findMatchingProject(normalized);
   if (matchedProject) {
@@ -987,7 +1508,7 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
     newContext.lastTopic = 'project';
     newContext.lastIntent = 'project_detail';
 
-    return {
+    return withLanguageIntro({
       text: `### ${matchedProject.title} (${matchedProject.category})\n\n**${matchedProject.tagline}**\n\n${matchedProject.overview}\n\n- **Problem:** ${matchedProject.problem}\n- **Solution:** ${matchedProject.solution}\n- **Tech Stack:** ${matchedProject.technologies.join(', ')}\n- **Key Metric:** ${matchedProject.metrics}\n\nWould you like to open the full project modal or inspect the repository?`,
       actions: [
         {
@@ -1009,7 +1530,7 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
       context: newContext,
       intent: 'project_detail',
       confidence: 0.98
-    };
+    }, scriptLang);
   }
 
   // 2. Contextual Follow-up with Pronouns targeting the last matched project
@@ -1019,25 +1540,26 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
       const followupResponse = handleProjectFollowup(normalized, contextualProject);
       if (followupResponse) {
         newContext.lastIntent = 'project_followup';
-        return {
+        return withLanguageIntro({
           ...followupResponse,
           context: newContext,
           intent: 'project_followup',
           confidence: 0.92
-        };
+        }, scriptLang);
       }
     }
   }
 
   // 3. Multi-intent Confidence Scoring
-  const scores = scoreIntents(normalized, context);
+  const { scores, detectedLang } = scoreIntents(normalized);
+  const responseLang = detectedLang || scriptLang;
   const sortedIntents = Object.entries(scores).sort((a, b) => b[1] - a[1]);
   const [topIntent, topScore = 0] = sortedIntents[0] || [];
   const [secondIntent, secondScore = 0] = sortedIntents[1] || [];
 
   // Check if confidence is below threshold
   if (topScore < CONFIDENCE_THRESHOLD) {
-    return {
+    return withLanguageIntro({
       text: `I'm not completely certain about that specific inquiry. As Tinu's local portfolio assistant, I can provide verified details on his **MERN engineering skills**, **full-stack projects**, **internship experience**, **education**, or **contact coordinates**.\n\nTry one of the topics below:`,
       actions: [
         { type: 'navigate', label: 'Explore Projects Gallery', target: 'projects' },
@@ -1054,13 +1576,13 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
       context: newContext,
       intent: 'unknown',
       confidence: topScore / 100
-    };
+    }, responseLang);
   }
 
   // Check for ambiguous near-ties between distinct categories (only if top score is moderate < 85)
   if (topScore < 85 && secondScore >= CONFIDENCE_THRESHOLD && Math.abs(topScore - secondScore) <= 5 && topIntent !== secondIntent) {
     newContext.lastIntent = 'ambiguous';
-    return {
+    return withLanguageIntro({
       text: `It sounds like you might be interested in either Tinu's **technical skills** or his **portfolio projects**.\n\nWhich area would you like to explore first?`,
       actions: [
         { type: 'navigate', label: 'Inspect Skills Section', target: 'skills' },
@@ -1074,14 +1596,21 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
       context: newContext,
       intent: 'ambiguous',
       confidence: topScore / 100
-    };
+    }, responseLang);
   }
 
   // Register winning intent
   newContext.lastIntent = topIntent;
   newContext.lastTopic = topIntent.split('_')[0];
 
-  // Dispatch intent handlers
+  const response = resolveIntentResponse({ topIntent, topScore, newContext, normalized, now });
+  return response.intent === 'greeting' ? response : withLanguageIntro(response, responseLang);
+}
+
+/**
+ * Resolves the winning intent into a structured assistant response.
+ */
+function resolveIntentResponse({ topIntent, topScore, newContext, normalized, now }) {
 
   // GREETING
   if (topIntent === 'greeting') {
@@ -1107,12 +1636,13 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
 
   // CAPABILITIES & DEVELOPER SUITABILITY
   if (topIntent === 'capabilities') {
+    const { currentRole } = aiKnowledge.profile;
     return {
-      text: `### Tinu's Web Development Capabilities & Suitability\n\nYes, Tinu is well-suited for web development projects and full-stack engineering challenges. He is a **MERN Full-Stack Developer** with demonstrated proficiency across both frontend user interfaces and backend server architectures:\n\n• **Full-Stack Application Development:** Proven track record building and deploying end-to-end web applications connecting React.js frontends, Node.js and Express RESTful APIs, and MongoDB database layers.\n• **Frontend Engineering:** Proficient in **React.js**, modern **JavaScript (ES6+)**, **Tailwind CSS**, and **Framer Motion**, delivering responsive, accessible interfaces with smooth micro-interactions.\n• **Backend & System Architecture:** Experienced in architecting secure REST APIs, role-based JWT authentication, route middleware, and error-handling pipelines.\n• **Database Management:** Skilled in **MongoDB** schema design, Mongoose modeling, and aggregation pipelines, as well as foundational SQL database concepts.\n• **Documented Projects:**\n  - *Smart Salary Tracker* — Full-stack personal finance platform with real-time financial analytics and predictive forecasting.\n  - *SnapHunt* — Event photo discovery platform integrating face recognition and high-speed photo retrieval.\n  - *Guardian Eye* — Computer vision security surveillance platform with real-time motion and intrusion alerting.\n  - *Skillly Platform* — Collaborative e-learning portal for computer science students with modular roadmaps and authentication.\n\n*Suitability Note:* Tinu is currently working as a Full-Stack Developer at **Skyniche Technologies**, developing high-performance web applications, scalable Node.js endpoints, and modern React interfaces. He is ready to contribute to engineering teams and new web development initiatives.`,
+      text: `### Tinu's Web Development Capabilities & Suitability\n\nTinu is well-suited for modern web development projects and full-stack engineering challenges. He is a **MERN Full-Stack Developer** with verified experience across frontend interfaces and scalable backend architectures:\n\n• **Full-Stack Application Development:** Building end-to-end web applications with **React.js**, **Node.js**, **Express.js**, **RESTful APIs**, **SQL**, and **MongoDB**.\n• **Frontend Engineering:** Proficient in **React.js**, modern **JavaScript (ES6+)**, **Tailwind CSS**, and **Framer Motion** for responsive, seamless user experiences.\n• **Backend & System Architecture:** Experienced in scalable backend systems, RESTful APIs, JWT authentication, role-based access control, and real-time Socket.IO features.\n• **Database Management:** Skilled in **MongoDB** (Mongoose, indexing, aggregation pipelines) and **SQL** relational database management.\n• **Featured Projects:** *Skillly*, *Life Drop*, *Book Store*, *Smart Salary Tracker*, *SnapHunt*, and *Guardian Eye*.\n\nTinu is currently working as a **${currentRole.title}** at **${currentRole.company}**. For technical discussions or potential collaborations, feel free to reach out through the contact form!`,
       actions: [
         { type: 'navigate', label: 'Explore Verified Projects', target: 'projects' },
         { type: 'navigate', label: 'Inspect Technical Skills', target: 'skills' },
-        { type: 'navigate', label: 'Transmit Inquiry via Contact Form', target: 'contact' },
+        { type: 'navigate', label: 'Contact via Form', target: 'contact' },
         { type: 'open_resume', label: 'View Full Resume (CV)' }
       ],
       followUps: [
@@ -1127,17 +1657,18 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
     };
   }
 
-  // ABOUT / BIO
+  // ABOUT / BIO / CURRENT STATUS / PROFESSIONAL BACKGROUND
   if (topIntent === 'about') {
-    const { name, title, location, bio, subBio, stats } = aiKnowledge.profile;
-    const statsText = stats.map(s => `**${s.value}** ${s.label}`).join(' • ');
+    const { currentRole } = aiKnowledge.profile;
+    const featuredTitles = aiKnowledge.projects.slice(0, 4).map((p) => p.title).join(', ');
 
     return {
-      text: `**${name}** is a **${title}** based in ${location}.\n\n"${bio}"\n\n${subBio}\n\n📊 **Key Stats:** ${statsText}`,
+      text: `Tinu is currently working as a **${currentRole.title}** at **${currentRole.company}**. He focuses on building modern web applications, developing scalable backend systems, and creating seamless frontend experiences.\n\nHe enjoys exploring new technologies, solving real-world engineering challenges, and collaborating on interesting projects — with verified expertise in **React.js**, **MERN development**, **RESTful APIs**, **SQL**, and **MongoDB** (including projects like ${featuredTitles}).\n\nFor professional inquiries, technical discussions, or potential collaborations, feel free to reach out through the contact form! 🚀`,
       actions: [
         { type: 'navigate', label: 'Read Full About Section', target: 'about' },
+        { type: 'navigate', label: 'Explore Projects', target: 'projects' },
         { type: 'open_resume', label: 'View Resume (CV)' },
-        { type: 'navigate', label: 'Contact Tinu', target: 'contact' }
+        { type: 'navigate', label: 'Contact via Form', target: 'contact' }
       ],
       followUps: [
         "What kind of applications can Tinu build?",
@@ -1297,17 +1828,21 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
   // EXPERIENCE
   if (topIntent === 'experience') {
     const current = aiKnowledge.profile.currentRole;
-    const journey = aiKnowledge.journey.map(j => `• **${j.year}**: **${j.title}** (${j.subtitle}) — ${j.highlight}`).join('\n');
+    const pastRoles = (aiKnowledge.profile.experienceList || [])
+      .filter((exp) => !exp.isCurrent)
+      .map((exp) => `• **${exp.position}** at **${exp.company}** — ${exp.location}`)
+      .join('\n');
 
     return {
-      text: `### Career Journey & Experience\n\n💼 **Current Position:**\n**${current.title}** at **${current.company}** (*${current.period}*)\n${current.description}\n\n**Milestones:**\n${journey}`,
+      text: `### Career & Professional Background\n\nTinu is currently working as a **${current.title}** at **${current.company}**. He focuses on building modern web applications, developing scalable backend systems, and creating seamless frontend experiences.\n\n**Core Technical Expertise:**\n• **React.js** & **MERN Development** (MongoDB, Express.js, React.js, Node.js)\n• **RESTful APIs**, **SQL**, and **MongoDB** database architecture\n\n${pastRoles ? `**Prior Engineering Experience:**\n${pastRoles}\n\n` : ''}For professional inquiries, technical discussions, or potential collaborations, feel free to reach out through the contact form! 🚀`,
       actions: [
         { type: 'navigate', label: 'View Career Timeline', target: 'journey' },
+        { type: 'navigate', label: 'Contact via Form', target: 'contact' },
         { type: 'open_resume', label: 'Open Full Resume (CV)' }
       ],
       followUps: [
         "Tell me about his education",
-        "What certifications does he hold?",
+        "What technologies does he use?",
         "Explore his projects",
         "How can I contact him?"
       ],
@@ -1340,13 +1875,13 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
   // CERTIFICATIONS
   if (topIntent === 'certifications') {
     const certs = aiKnowledge.certifications
-      .map(c => `• **${c.title}** (${c.issuer}, ${c.year})`)
+      .map(c => `• **${c.title}** (${c.issuer}, ${c.year}) — *${c.statusText || 'Completed'}*`)
       .join('\n');
 
     return {
-      text: `### Verified Certifications & Credentials\n\n${certs}\n\n🏆 **Key Metrics:**\n• 3+ Certifications\n• 2 Hackathon Participations\n• 850+ Code Commits across repositories`,
+      text: `### Certifications & Curriculum Tracks\n\n${certs}\n\n🏆 **Key Highlights:**\n• ${aiKnowledge.certifications.length} Structured Curriculum Tracks\n• Hands-on full-stack MERN & computer vision builds`,
       actions: [
-        { type: 'navigate', label: 'View Credentials Section', target: 'achievements' },
+        { type: 'navigate', label: 'Explore Learning Lab', target: 'lab' },
         { type: 'open_resume', label: 'View Resume' }
       ],
       followUps: [
@@ -1356,6 +1891,29 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
       ],
       context: newContext,
       intent: 'certifications',
+      confidence: topScore / 100
+    };
+  }
+
+  // BLOG / TECH JOURNAL
+  if (topIntent === 'blog') {
+    const posts = aiKnowledge.blog
+      .map(b => `• **${b.title}** [${b.tag} • ${b.readTime}] — ${b.snippet}`)
+      .join('\n');
+
+    return {
+      text: `### Tech Journal & Articles\n\nTinu writes technical notes on full-stack development, data workflows, and web security:\n\n${posts}`,
+      actions: [
+        { type: 'navigate', label: 'Open Tech Journal Section', target: 'blog' },
+        { type: 'navigate', label: 'Explore Learning Lab', target: 'lab' }
+      ],
+      followUps: [
+        "What is in the learning lab?",
+        "Explore his projects",
+        "What technologies does he use?"
+      ],
+      context: newContext,
+      intent: 'blog',
       confidence: topScore / 100
     };
   }
@@ -1385,8 +1943,9 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
 
   // RESUME
   if (topIntent === 'resume') {
+    const institution = aiKnowledge.profile.education.institution;
     return {
-      text: `### Curriculum Vitae\n\nTinu's complete curriculum vitae includes his full technical history, project summaries, education at University of Kerala, and industry internship details.\n\nYou can inspect or download the interactive resume right here on the portfolio.`,
+      text: `### Curriculum Vitae\n\nTinu's complete curriculum vitae includes his full technical history, project summaries, education at ${institution}, and industry experience.\n\nYou can inspect or download the interactive resume right here on the portfolio.`,
       actions: [
         { type: 'open_resume', label: 'Open Interactive Resume Modal' },
         { type: 'navigate', label: 'Scroll to Contact Section', target: 'contact' }
@@ -1413,7 +1972,7 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
         { type: 'open_resume', label: 'View Resume (CV)' }
       ],
       followUps: [
-        "Is he available for hire?",
+        "How can we collaborate?",
         "Can I download his resume?",
         "Tell me about his experience"
       ],
@@ -1423,12 +1982,33 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
     };
   }
 
-  // AVAILABILITY & HIRING
-  if (topIntent === 'availability') {
+  // DIPLOMATIC CAREER / JOB-CHANGE INQUIRIES
+  if (topIntent === 'career_change') {
+    const { currentRole } = aiKnowledge.profile;
     return {
-      text: `### Current Availability Status\n\n🟢 **Status: Available for Work**\n\n${aiKnowledge.profile.availability}\n\nHe is interested in:\n• Full-Stack MERN Engineering positions\n• Frontend / React.js UI engineering\n• Scalable REST API backend development\n• High-impact startup collaborations\n\nIf you want him to build a custom application or join your engineering team, drop a transmission!`,
+      text: `Tinu is currently working as a **${currentRole.title}** at **${currentRole.company}**, where he focuses on building modern web applications, developing scalable backend systems, and creating seamless frontend experiences.\n\nI don't speculate on his personal career plans, though he is always glad to connect around **React.js**, **MERN development**, **RESTful APIs**, **SQL**, **MongoDB**, and interesting technical collaborations. Feel free to reach out through the contact form! 🚀`,
       actions: [
-        { type: 'navigate', label: 'Transmit Inquiry via Contact Form', target: 'contact' },
+        { type: 'navigate', label: 'Contact via Form', target: 'contact' },
+        { type: 'navigate', label: 'Explore Projects', target: 'projects' }
+      ],
+      followUps: [
+        "What technologies does he use?",
+        "Explore his projects",
+        "How can I contact him?"
+      ],
+      context: newContext,
+      intent: 'career_change',
+      confidence: topScore / 100
+    };
+  }
+
+  // AVAILABILITY & COLLABORATION
+  if (topIntent === 'availability') {
+    const { currentRole } = aiKnowledge.profile;
+    return {
+      text: `Tinu is currently working as a **${currentRole.title}** at **${currentRole.company}**. He focuses on building modern web applications, developing scalable backend systems, and creating seamless frontend experiences.\n\nHe enjoys exploring new technologies, solving real-world engineering challenges, and collaborating on interesting projects using **React.js**, **MERN development**, **RESTful APIs**, **SQL**, and **MongoDB**. For professional inquiries, technical discussions, or potential collaborations, feel free to reach out through the contact form! 🚀`,
+      actions: [
+        { type: 'navigate', label: 'Contact via Form', target: 'contact' },
         { type: 'open_resume', label: 'Open Resume' }
       ],
       followUps: [
@@ -1444,7 +2024,7 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
 
   // HELP
   return {
-    text: `### Tinu AI Assistant Capabilities\n\nI am a **local, deterministic intelligence engine** running completely inside your browser with zero external API calls.\n\nYou can ask me about:\n1. **Background & Bio** (*"Tell me about Tinu"*)\n2. **What He Can Build** (*"What kind of applications can Tinu build?"*)\n3. **Projects** (*"Tell me about SnapHunt"* or *"What has he built?"*)\n4. **Tech Stack & Skills** (*"What technologies does he use?"* or *"Tell me about his backend skills"*)\n5. **Work Experience** (*"What is his current internship?"*)\n6. **Education & Certifications** (*"Where did he study?"*)\n7. **Contact & Resume** (*"How can I get in touch?"* or *"Show resume"*)\n8. **Availability** (*"Is he open to work?"*)`,
+    text: `### MAX Assistant Capabilities\n\nI am a **local, deterministic intelligence engine** running completely inside your browser with zero external API calls.\n\nYou can ask me about:\n1. **Background & Current Role** (*"Tell me about Tinu"*)\n2. **What He Can Build** (*"What kind of applications can Tinu build?"*)\n3. **Projects** (*"Tell me about SnapHunt"* or *"What has he built?"*)\n4. **Tech Stack & Skills** (*"What technologies does he use?"* or *"Tell me about his backend skills"*)\n5. **Experience & Background** (*"Where has he worked?"*)\n6. **Education & Certifications** (*"Where did he study?"*)\n7. **Tech Journal & Learning Lab** (*"Tell me about his blog articles"*)\n8. **Contact & Resume** (*"How can I get in touch?"* or *"Show resume"*)\n9. **Collaborations** (*"How can we collaborate?"*)`,
     actions: [
       { type: 'navigate', label: 'Explore Projects', target: 'projects' },
       { type: 'navigate', label: 'View Skills', target: 'skills' }

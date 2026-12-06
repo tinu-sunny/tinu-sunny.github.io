@@ -26,7 +26,7 @@ export const aiKnowledge = {
     education: profile.education,
     educationList: profile.educationList,
     experienceList: profile.experienceList,
-    availability: "Available for full-time Full-Stack Developer roles, high-impact internships, and freelance engineering collaborations."
+    availability: `Currently working as a ${profile.currentRole.title} at ${profile.currentRole.company}, focused on building modern web applications, scalable backend systems, React.js, MERN development, RESTful APIs, SQL, and MongoDB. Open to professional inquiries, technical discussions, and collaborations via the contact form.`
   },
 
   skills: {
