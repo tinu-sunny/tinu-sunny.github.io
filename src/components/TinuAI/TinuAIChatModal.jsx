@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bot,
@@ -77,6 +78,7 @@ export const TinuAIChatModal = ({
   const inputRef = useRef(null);
   const msgSeqRef = useRef(0);
   const shouldReduceMotion = useReducedMotion();
+  const navigate = useNavigate();
 
   useEffect(() => {
     try {
@@ -207,6 +209,8 @@ export const TinuAIChatModal = ({
       const el = document.getElementById(action.target);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        navigate(`/#${action.target}`);
       }
       if (typeof window !== 'undefined' && window.innerWidth < 640) {
         onClose?.();

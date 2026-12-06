@@ -39,6 +39,11 @@ function updateSitemapLastmodPlugin() {
         )
         fs.writeFileSync(sitemapPath, updated, 'utf8')
       }
+      const indexPath = path.resolve(rootDir, 'dist', 'index.html')
+      const fallbackPath = path.resolve(rootDir, 'dist', '404.html')
+      if (fs.existsSync(indexPath)) {
+        fs.copyFileSync(indexPath, fallbackPath)
+      }
     },
   }
 }

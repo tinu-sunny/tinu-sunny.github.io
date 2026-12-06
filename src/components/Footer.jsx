@@ -1,7 +1,7 @@
 /* global __BUILD_DATE_IST__, __BUILD_ISO_IST__ */
-import React from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowUp, Terminal, Heart } from 'lucide-react';
+import { ArrowUp, Terminal } from 'lucide-react';
 import { GithubIcon, LinkedinIcon, TwitterIcon, InstagramIcon } from './SocialIcons';
 import { profile } from '../data/profile';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -49,13 +49,14 @@ export const Footer = () => {
 
           {/* Quick Nav Links */}
           <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-mono uppercase tracking-wider text-slate-400">
-            <a href="#hero" className="hover:text-cyan-400 transition-colors">Home</a>
-            <a href="#about" className="hover:text-cyan-400 transition-colors">About</a>
-            <a href="#skills" className="hover:text-cyan-400 transition-colors">Skills</a>
-            <a href="#projects" className="hover:text-cyan-400 transition-colors">Projects</a>
-            <a href="#journey" className="hover:text-cyan-400 transition-colors">Journey</a>
-            <a href="#lab" className="hover:text-cyan-400 transition-colors">Lab</a>
-            <a href="#contact" className="hover:text-cyan-400 transition-colors">Contact</a>
+            <Link to="/#hero" className="hover:text-cyan-400 transition-colors">Home</Link>
+            <Link to="/#about" className="hover:text-cyan-400 transition-colors">About</Link>
+            <Link to="/#skills" className="hover:text-cyan-400 transition-colors">Skills</Link>
+            <Link to="/#projects" className="hover:text-cyan-400 transition-colors">Projects</Link>
+            <Link to="/#journey" className="hover:text-cyan-400 transition-colors">Journey</Link>
+            <Link to="/#lab" className="hover:text-cyan-400 transition-colors">Lab</Link>
+            <Link to="/gallery" className="hover:text-cyan-400 transition-colors">Gallery</Link>
+            <Link to="/#contact" className="hover:text-cyan-400 transition-colors">Contact</Link>
           </nav>
 
           {/* Back to top */}
