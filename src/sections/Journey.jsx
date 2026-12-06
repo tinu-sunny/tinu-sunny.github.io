@@ -1,6 +1,6 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Milestone, Calendar, ArrowRight, CheckCircle, Clock } from 'lucide-react';
+import { Milestone } from 'lucide-react';
 import { journeyData } from '../data/journey';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
@@ -90,7 +90,7 @@ export const Journey = () => {
             const isFuture = milestone.status === 'Upcoming';
 
             return (
-              <div key={idx} className="relative group">
+              <div key={`${milestone.year}-${milestone.title}`} className="relative group">
                 {/* Glowing Node on Timeline Line with Scroll Illumination */}
                 <motion.div
                   initial={{ scale: 0.8, opacity: 0.5 }}

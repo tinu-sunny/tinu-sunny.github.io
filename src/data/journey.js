@@ -1,21 +1,30 @@
 export const journeyData = [
   {
-    year: "2018 – 2019",
-    title: "Secondary School Leaving Certificate (SSLC / 10th)",
-    subtitle: "GHSS Thevannoor, Kollam",
-    description: "Completed secondary education with distinction, establishing foundational mathematical, analytical, and scientific competencies.",
-    highlight: "SSLC Passed in 2019",
-    status: "Completed",
-    skills: ["General Science", "Mathematics", "Analytical Foundations", "Languages"]
+    year: "March 2026 – Present",
+    title: "Junior Full Stack Developer",
+    subtitle: "Skyniche Technologies (Ottapalam, Palakkad)",
+    description: "Developing and maintaining responsive full-stack web applications using React.js and JavaScript, building backend APIs with Node.js and Express.js, writing SQL queries for relational databases, and implementing CRUD operations.",
+    highlight: "Full-Time Full-Stack Role at Skyniche",
+    status: "Current",
+    skills: ["React.js", "JavaScript", "Node.js", "Express.js", "SQL", "HTML", "CSS", "REST APIs"]
   },
   {
-    year: "2019 – 2021",
-    title: "Higher Secondary",
-    subtitle: "GHSS Thevannoor, Kollam",
-    description: "Specialized in Computer Science stream, discovering passion for computer systems, programming logic, and algorithm basics.",
-    highlight: "Higher Secondary (Computer Science)",
+    year: "July 2025 – February 2026",
+    title: "Full Stack Developer (MEAN) Intern",
+    subtitle: "Luminar Technologies (Kochi · Remote)",
+    description: "Developed RESTful APIs using Node.js and Express.js, implemented JWT authentication and role-based access control, optimized MongoDB queries and aggregation pipelines, and integrated real-time notifications with Socket.IO.",
+    highlight: "MERN & MEAN Full-Stack Internship",
     status: "Completed",
-    skills: ["Computer Science", "Programming Fundamentals", "Mathematics", "Electronics Basics"]
+    skills: ["React.js", "Angular", "Node.js", "Express.js", "MongoDB", "Mongoose", "Socket.IO", "JWT"]
+  },
+  {
+    year: "June 2024 – November 2024",
+    title: "Web Developer Intern",
+    subtitle: "Be Practical Tech Solutions (Bengaluru · Remote)",
+    description: "Gained hands-on experience in web development, worked on practical tasks and technical assignments, improved problem-solving skills, and sharpened frontend workflows.",
+    highlight: "Web Development Internship",
+    status: "Completed",
+    skills: ["HTML", "CSS", "JavaScript", "Web Design", "Git"]
   },
   {
     year: "July 2021 – June 2024",
@@ -36,30 +45,21 @@ export const journeyData = [
     skills: ["HTML", "CSS", "Web Design", "Responsive Layouts"]
   },
   {
-    year: "June 2024 – November 2024",
-    title: "Web Developer Intern",
-    subtitle: "Be Practical Tech Solutions (Bengaluru · Remote)",
-    description: "Gained hands-on experience in web development, worked on practical tasks and technical assignments, improved problem-solving skills, and sharpened frontend workflows.",
-    highlight: "Web Development Internship",
+    year: "2019 – 2021",
+    title: "Higher Secondary",
+    subtitle: "GHSS Thevannoor, Kollam",
+    description: "Specialized in Computer Science stream, discovering passion for computer systems, programming logic, and algorithm basics.",
+    highlight: "Higher Secondary (Computer Science)",
     status: "Completed",
-    skills: ["HTML", "CSS", "JavaScript", "Web Design", "Git"]
+    skills: ["Computer Science", "Programming Fundamentals", "Mathematics", "Electronics Basics"]
   },
   {
-    year: "July 2025 – February 2026",
-    title: "Full Stack Developer Intern",
-    subtitle: "Luminar Technolab (Kochi · Remote)",
-    description: "Developed dynamic user interfaces using React.js and Angular. Engineered backend services with Node.js and Express.js, built RESTful APIs, and managed MongoDB/Mongoose data operations.",
-    highlight: "MERN & Angular Full-Stack Internship",
+    year: "2018 – 2019",
+    title: "Secondary School Leaving Certificate (SSLC / 10th)",
+    subtitle: "GHSS Thevannoor, Kollam",
+    description: "Completed secondary education with distinction, establishing foundational mathematical, analytical, and scientific competencies.",
+    highlight: "SSLC Passed in 2019",
     status: "Completed",
-    skills: ["React.js", "Angular", "Node.js", "Express.js", "MongoDB", "Mongoose", "REST APIs"]
-  },
-  {
-    year: "March 2026 – Present",
-    title: "Junior Full Stack Developer",
-    subtitle: "Skyniche Technologies (Palakkad)",
-    description: "Developing responsive web interfaces using React.js and JavaScript, building backend APIs with Node.js and Express.js, integrating RESTful services, and managing SQL database architectures.",
-    highlight: "Full-Time Full-Stack Role at Skyniche",
-    status: "Current",
-    skills: ["React.js", "JavaScript", "Node.js", "Express.js", "SQL", "HTML", "CSS", "REST APIs"]
+    skills: ["General Science", "Mathematics", "Analytical Foundations", "Languages"]
   }
 ];
