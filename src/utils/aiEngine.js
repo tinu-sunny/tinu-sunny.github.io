@@ -1,11 +1,139 @@
 import { aiKnowledge } from '../data/aiKnowledge.js';
 
 /**
+ * Computes bounded Damerau-Levenshtein edit distance between two strings.
+ * Returns maxDist + 1 early if distance exceeds maxDist.
+ */
+function damerauLevenshtein(a, b, maxDist = 2) {
+  const lenA = a.length;
+  const lenB = b.length;
+  if (Math.abs(lenA - lenB) > maxDist) return maxDist + 1;
+  if (a === b) return 0;
+
+  const dp = Array.from({ length: lenA + 1 }, () => new Array(lenB + 1).fill(0));
+  for (let i = 0; i <= lenA; i++) dp[i][0] = i;
+  for (let j = 0; j <= lenB; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= lenA; i++) {
+    let rowMin = Infinity;
+    for (let j = 1; j <= lenB; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        val = Math.min(val, dp[i - 2][j - 2] + cost);
+      }
+      dp[i][j] = val;
+      if (val < rowMin) rowMin = val;
+    }
+    if (rowMin > maxDist && i < lenA && i < lenB) {
+      // Continue safely; only short strings reach here
+    }
+  }
+  return dp[lenA][lenB];
+}
+
+// Curated portfolio vocabulary for automatic typo correction
+const FUZZY_VOCABULARY = [
+  'technologies', 'technology', 'experience', 'internship', 'certifications',
+  'certificates', 'achievements', 'credentials', 'education', 'university',
+  'graduation', 'graduated', 'portfolio', 'projects', 'project', 'frontend',
+  'backend', 'database', 'databases', 'mongodb', 'mongoose', 'javascript',
+  'tailwind', 'express', 'material', 'bootstrap', 'socket', 'resume',
+  'curriculum', 'contact', 'collaborate', 'collaboration', 'available',
+  'availability', 'capabilities', 'capable', 'suitable', 'gallery',
+  'journey', 'timeline', 'milestones', 'articles', 'journal', 'learning',
+  'experiments', 'skyniche', 'luminar', 'softzane', 'skillly', 'lifedrop',
+  'bookstore', 'hasthkala', 'salem', 'marthoma', 'tictactoe', 'compare',
+  'difference', 'github', 'repository'
+];
+
+const FUZZY_VOCAB_SET = new Set(FUZZY_VOCABULARY);
+
+// Common English & inflected words that must never be fuzzy-rewritten
+const PROTECTED_WORDS = new Set([
+  'about', 'above', 'after', 'again', 'against', 'almost', 'alone', 'along',
+  'already', 'always', 'among', 'another', 'answer', 'around', 'asked',
+  'beach', 'because', 'before', 'behind', 'below', 'between', 'build',
+  'building', 'built', 'cannot', 'chocolate', 'clean', 'company', 'companies',
+  'cookies', 'could', 'create', 'creating', 'current', 'currently', 'detail',
+  'details', 'develop', 'developer', 'developers', 'developing', 'development',
+  'different', 'during', 'email', 'english', 'every', 'explain', 'final',
+  'first', 'football', 'frame', 'general', 'github', 'great', 'hello',
+  'helpful', 'helping', 'history', 'house', 'human', 'index', 'inside',
+  'instead', 'into', 'known', 'large', 'later', 'learn', 'leave', 'leaving',
+  'letter', 'light', 'local', 'looking', 'making', 'maybe', 'message',
+  'might', 'money', 'morning', 'music', 'never', 'night', 'other', 'others',
+  'paris', 'people', 'phone', 'place', 'planning', 'please', 'point',
+  'power', 'pretty', 'price', 'problem', 'public', 'question', 'quick',
+  'quite', 'rather', 'reach', 'really', 'relativity', 'right', 'round',
+  'school', 'search', 'second', 'should', 'since', 'small', 'sound',
+  'spring', 'start', 'state', 'still', 'story', 'studied', 'study',
+  'style', 'super', 'switch', 'system', 'systems', 'table', 'thank',
+  'thanks', 'their', 'there', 'these', 'theory', 'thing', 'things',
+  'think', 'those', 'three', 'through', 'today', 'together', 'total',
+  'touch', 'track', 'turtle', 'under', 'until', 'using', 'value', 'video',
+  'water', 'weather', 'website', 'websites', 'where', 'which', 'while',
+  'white', 'whole', 'whose', 'worked', 'working', 'world', 'would',
+  'write', 'writes', 'years', 'young', 'yours',
+  // Multilingual tokens preserved untouched for language detection
+  'tecnologias', 'proyectos', 'habilidades', 'educacion', 'experiencia',
+  'curriculo', 'contacto', 'contactar', 'competences', 'projets', 'etudes',
+  'diplome', 'projekte', 'erfahrung', 'kenntnisse', 'fahigkeiten',
+  'ausbildung', 'projetos', 'artigos', 'kurichu', 'aaranu', 'aranu',
+  'enthellam', 'projectukal', 'projectugal', 'kazhivukal', 'anubhavam',
+  'vidyabhyasam', 'bandhappadan', 'namaskaram', 'sughamano', 'namaste',
+  'vanakkam', 'marhaba', 'bonjour', 'salut', 'buenos', 'gracias', 'merci',
+  'danke', 'contratar', 'disponible', 'disponivel', 'verfugbar', 'einstellen',
+  'embaucher', 'practicas', 'estagio', 'praktikum', 'certificados',
+  'certificats', 'zertifikate', 'certificacoes', 'herramientas', 'outils',
+  'werkzeuge', 'ferramentas', 'presentate', 'presente', 'construire',
+  'construir', 'trabajado', 'estudio', 'estudios', 'formacao'
+]);
+
+/**
+ * Corrects single-token typos against the curated portfolio vocabulary
+ * while leaving common English and multilingual tokens untouched.
+ */
+function correctTokenTypo(token) {
+  if (!token || token.length < 5 || !/^[a-z]+$/.test(token)) return token;
+  if (FUZZY_VOCAB_SET.has(token) || PROTECTED_WORDS.has(token)) return token;
+
+  const maxAllowed = token.length >= 7 ? 2 : 1;
+  let bestWord = token;
+  let bestDist = Infinity;
+
+  for (const candidate of FUZZY_VOCABULARY) {
+    if (Math.abs(candidate.length - token.length) > maxAllowed) continue;
+    // Require first letter match or adjacent transposition of first two letters to avoid false positives
+    const sameStart = candidate[0] === token[0];
+    const transposedStart =
+      candidate.length > 1 &&
+      token.length > 1 &&
+      candidate[0] === token[1] &&
+      candidate[1] === token[0];
+    if (!sameStart && !transposedStart) continue;
+
+    const dist = damerauLevenshtein(token, candidate, maxAllowed);
+    if (dist <= maxAllowed && dist < bestDist) {
+      bestDist = dist;
+      bestWord = candidate;
+      if (dist === 1) break;
+    }
+  }
+
+  return bestWord;
+}
+
+/**
  * Normalizes user input:
  * - Converts curly apostrophes to straight apostrophes
  * - Expands contractions
  * - Normalizes punctuation and excessive whitespace
- * - Replaces common typos / abbreviations with canonical forms
+ * - Replaces common typos / abbreviations and fuzzy-matches portfolio terms
  */
 export function normalizeText(text) {
   if (!text) return '';
@@ -44,7 +172,7 @@ export function normalizeText(text) {
     .replace(/\s+/g, ' ')
     .trim();
 
-  // 4. Normalize common typos and abbreviations
+  // 4. Normalize common typos, synonyms, and abbreviations
   const spellingFixes = [
     [/\btechs?\b/g, 'technologies'],
     [/\bskils?\b/g, 'skills'],
@@ -52,6 +180,13 @@ export function normalizeText(text) {
     [/\bexprnc\b/g, 'experience'],
     [/\bcertifs?\b/g, 'certifications'],
     [/\bdatabse\b/g, 'database'],
+    [/\breactjs\b/g, 'react'],
+    [/\bnodejs\b/g, 'node'],
+    [/\bexpressjs\b/g, 'express'],
+    [/\btailwindcss\b/g, 'tailwind'],
+    [/\bsocketio\b/g, 'socket io'],
+    [/\bmui\b/g, 'material ui'],
+    [/\bpostgres\b/g, 'postgresql'],
     [/\bfront end\b/g, 'frontend'],
     [/\bback end\b/g, 'backend'],
     [/\bfull stack\b/g, 'fullstack'],
@@ -60,6 +195,12 @@ export function normalizeText(text) {
   for (const [pattern, replacement] of spellingFixes) {
     normalized = normalized.replace(pattern, replacement);
   }
+
+  // 5. Fuzzy typo correction for unknown misspellings of portfolio terms
+  normalized = normalized
+    .split(' ')
+    .map((token) => correctTokenTypo(token))
+    .join(' ');
 
   return normalized.trim();
 }
@@ -80,148 +221,99 @@ function hasPhrase(text, phrase) {
 }
 
 /**
- * Matches user query against specific portfolio projects.
+ * Checks if a single project matches the normalized user query.
  */
-function findMatchingProject(normalized) {
-  const projects = aiKnowledge.projects;
+function doesProjectMatch(normalized, project) {
+  const titleNorm = normalizeText(project.title);
+  const idWords = project.id.split('-');
 
-  for (const project of projects) {
-    const titleNorm = normalizeText(project.title);
-    const idWords = project.id.split('-');
-
-    // Exact title or full ID match
-    if (hasPhrase(normalized, titleNorm) || hasPhrase(normalized, idWords.join(' '))) {
-      return project;
-    }
-
-    // High-confidence distinctive project aliases
-    if (project.id === 'smart-salary-tracker') {
-      if (
-        hasPhrase(normalized, 'salary tracker') ||
-        hasPhrase(normalized, 'smart salary') ||
-        hasPhrase(normalized, 'finance tracker') ||
-        (hasWord(normalized, 'salary') && (hasWord(normalized, 'app') || hasWord(normalized, 'project') || hasWord(normalized, 'tracker')))
-      ) {
-        return project;
-      }
-    }
-
-    if (project.id === 'snaphunt') {
-      if (
-        hasWord(normalized, 'snaphunt') ||
-        hasPhrase(normalized, 'snap hunt') ||
-        hasPhrase(normalized, 'photo discovery') ||
-        (hasPhrase(normalized, 'face recognition') && (hasWord(normalized, 'app') || hasWord(normalized, 'project') || hasWord(normalized, 'system')))
-      ) {
-        return project;
-      }
-    }
-
-    if (project.id === 'guardian-eye') {
-      if (
-        hasWord(normalized, 'guardian') ||
-        hasPhrase(normalized, 'guardian eye') ||
-        hasPhrase(normalized, 'surveillance system') ||
-        (hasWord(normalized, 'surveillance') && (hasWord(normalized, 'camera') || hasWord(normalized, 'project') || hasWord(normalized, 'anomaly')))
-      ) {
-        return project;
-      }
-    }
-
-    if (project.id === 'skillly-platform') {
-      if (
-        hasWord(normalized, 'skillly') ||
-        hasWord(normalized, 'skilly') ||
-        hasPhrase(normalized, 'skillly platform') ||
-        hasPhrase(normalized, 'learning portal') ||
-        hasPhrase(normalized, 'collaborative learning')
-      ) {
-        return project;
-      }
-    }
-
-    if (project.id === 'salem-marthoma-church') {
-      if (
-        hasWord(normalized, 'salem') ||
-        hasWord(normalized, 'marthoma') ||
-        hasPhrase(normalized, 'salem church') ||
-        hasPhrase(normalized, 'church portal') ||
-        hasPhrase(normalized, 'church website')
-      ) {
-        return project;
-      }
-    }
-
-    if (project.id === 'life-drop') {
-      if (
-        hasWord(normalized, 'lifedrop') ||
-        hasPhrase(normalized, 'life drop') ||
-        hasPhrase(normalized, 'blood donor') ||
-        hasPhrase(normalized, 'blood donation') ||
-        hasPhrase(normalized, 'donor platform')
-      ) {
-        return project;
-      }
-    }
-
-    if (project.id === 'book-store') {
-      if (
-        hasWord(normalized, 'bookstore') ||
-        hasPhrase(normalized, 'book store') ||
-        hasPhrase(normalized, 'book app') ||
-        hasPhrase(normalized, 'buy and sell books')
-      ) {
-        return project;
-      }
-    }
-
-    if (project.id === 'aura-handmade') {
-      if (
-        hasWord(normalized, 'hasthkala') ||
-        hasPhrase(normalized, 'aura handmade') ||
-        hasPhrase(normalized, 'handmade ecommerce') ||
-        hasPhrase(normalized, 'handmade crafts')
-      ) {
-        return project;
-      }
-    }
-
-    if (project.id === 'resume-builder') {
-      if (
-        hasWord(normalized, 'rbuild') ||
-        hasPhrase(normalized, 'resume builder') ||
-        hasPhrase(normalized, 'resume app') ||
-        hasPhrase(normalized, 'cv builder')
-      ) {
-        return project;
-      }
-    }
-
-    if (project.id === 'tic-tac-toe-game') {
-      if (
-        hasWord(normalized, 'tictactoe') ||
-        hasPhrase(normalized, 'tic tac toe') ||
-        hasPhrase(normalized, 'game zone') ||
-        hasWord(normalized, 'game')
-      ) {
-        return project;
-      }
-    }
-
-    if (project.id === 'cinematic-portfolio') {
-      if (
-        hasPhrase(normalized, 'cinematic portfolio') ||
-        hasPhrase(normalized, 'cinematic developer portfolio') ||
-        hasPhrase(normalized, 'portfolio website') ||
-        hasPhrase(normalized, 'this portfolio') ||
-        hasPhrase(normalized, 'this website')
-      ) {
-        return project;
-      }
-    }
+  if (hasPhrase(normalized, titleNorm) || hasPhrase(normalized, idWords.join(' '))) {
+    return true;
   }
 
-  return null;
+  if (project.id === 'skillly-platform') {
+    return (
+      hasWord(normalized, 'skillly') ||
+      hasWord(normalized, 'skilly') ||
+      hasPhrase(normalized, 'skillly platform') ||
+      hasPhrase(normalized, 'career guidance platform') ||
+      hasPhrase(normalized, 'networking platform')
+    );
+  }
+
+  if (project.id === 'life-drop') {
+    return (
+      hasWord(normalized, 'lifedrop') ||
+      hasPhrase(normalized, 'life drop') ||
+      hasPhrase(normalized, 'blood donor') ||
+      hasPhrase(normalized, 'blood donation') ||
+      hasPhrase(normalized, 'donor platform') ||
+      hasPhrase(normalized, 'donor app')
+    );
+  }
+
+  if (project.id === 'book-store') {
+    return (
+      hasWord(normalized, 'bookstore') ||
+      hasPhrase(normalized, 'book store') ||
+      hasPhrase(normalized, 'book app') ||
+      hasPhrase(normalized, 'buy and sell books')
+    );
+  }
+
+  if (project.id === 'salem-marthoma-church') {
+    return (
+      hasWord(normalized, 'salem') ||
+      hasWord(normalized, 'marthoma') ||
+      hasPhrase(normalized, 'mar thoma') ||
+      hasPhrase(normalized, 'salem church') ||
+      hasPhrase(normalized, 'church portal') ||
+      hasPhrase(normalized, 'church website') ||
+      hasPhrase(normalized, 'parish portal')
+    );
+  }
+
+  if (project.id === 'aura-handmade') {
+    return (
+      hasWord(normalized, 'hasthkala') ||
+      hasPhrase(normalized, 'aura handmade') ||
+      hasPhrase(normalized, 'handmade ecommerce') ||
+      hasPhrase(normalized, 'handmade crafts') ||
+      hasPhrase(normalized, 'craft store') ||
+      hasWord(normalized, 'aura')
+    );
+  }
+
+  if (project.id === 'resume-builder') {
+    return (
+      hasWord(normalized, 'rbuild') ||
+      hasPhrase(normalized, 'resume builder') ||
+      hasPhrase(normalized, 'resume app') ||
+      hasPhrase(normalized, 'resume creator') ||
+      hasPhrase(normalized, 'cv builder') ||
+      hasPhrase(normalized, 'cv creator')
+    );
+  }
+
+  if (project.id === 'tic-tac-toe-game') {
+    return (
+      hasWord(normalized, 'tictactoe') ||
+      hasPhrase(normalized, 'tic tac toe') ||
+      hasPhrase(normalized, 'game zone') ||
+      hasPhrase(normalized, 'built a game') ||
+      hasPhrase(normalized, 'made a game') ||
+      hasPhrase(normalized, 'his game')
+    );
+  }
+
+  return false;
+}
+
+/**
+ * Finds all portfolio projects mentioned in the normalized query.
+ */
+function findMatchingProjects(normalized) {
+  return aiKnowledge.projects.filter((project) => doesProjectMatch(normalized, project));
 }
 
 /**
@@ -232,7 +324,7 @@ function isProjectFollowupQuery(normalized) {
   const asciiNorm = stripDiacritics(normalized);
   const followupPatterns = [
     /\b(it|its|that|this|the project|the app|that project|that app|this project|this app)\b/i,
-    /\b(tell me more|what else|more details|tell more|elaborate)\b/i,
+    /\b(tell me more|what else|more details|tell more|elaborate|how does it work|features|demo|github|repo|source code|link)\b/i,
     /\b(other projects?|another project|what else has he built|what else has he done)\b/i,
     /\b(este proyecto|ese proyecto|esa app|base de datos|mas detalles|otros proyectos|ce projet|cet outil|base de donnees|autres projets|dieses projekt|datenbank|andere projekte|esse projeto|banco de dados|outros projetos|is project|iske bare|athinte|itu)\b/i,
     /(डेटाबेस|अधिक जानकारी|अन्य प्रोजेक्ट|ഡാറ്റാബേസ്|കൂടുതൽ വിവരങ്ങൾ|മറ്റ് പ്രോജക്ടുകൾ|قواعد البيانات|مشاريع أخرى|数据库|其他项目|データベース|他のプロジェクト|데이터베이스|다른 프로젝트)/
@@ -1362,12 +1454,299 @@ function scoreIntents(normalized) {
     addScore('blog', 80);
   }
 
-  // 18. HELP & COMMANDS
+  // 18. CAREER GALLERY & CELEBRATIONS
+  const galleryPhrases = [
+    'career gallery',
+    'gallery',
+    'photos',
+    'pictures',
+    'team celebration',
+    'office celebration',
+    'celebrations',
+    'workplace culture',
+    'office memories',
+    'onam',
+    'holi',
+    'iftar',
+    'halloween',
+    'pookalam',
+    'sadya',
+    'gulal',
+    'ramadan'
+  ];
+  for (const phrase of galleryPhrases) {
+    if (hasWord(normalized, phrase) || hasPhrase(normalized, phrase)) {
+      addScore('gallery', 95);
+    }
+  }
+
+  // 19. JOURNEY & TIMELINE MILESTONES
+  const journeyPhrases = [
+    'journey',
+    'career journey',
+    'timeline',
+    'career timeline',
+    'milestones',
+    'road so far',
+    'softzane',
+    'softzane solutions',
+    'ghss',
+    'thevannoor',
+    'higher secondary',
+    'sslc',
+    'plus two',
+    'chronological'
+  ];
+  for (const phrase of journeyPhrases) {
+    if (hasWord(normalized, phrase) || hasPhrase(normalized, phrase)) {
+      addScore('journey', 95);
+    }
+  }
+
+  // 20. TECHNOLOGY-BASED PROJECT FILTERING
+  const projectFilterTech = detectProjectFilterTech(normalized);
+  const asksForProjectsByTech =
+    hasWord(normalized, 'project') ||
+    hasWord(normalized, 'projects') ||
+    hasWord(normalized, 'app') ||
+    hasWord(normalized, 'apps') ||
+    hasWord(normalized, 'applications') ||
+    hasWord(normalized, 'which') ||
+    hasPhrase(normalized, 'built with') ||
+    hasPhrase(normalized, 'made with') ||
+    hasPhrase(normalized, 'used in');
+  if (projectFilterTech && asksForProjectsByTech) {
+    addScore('projects_by_tech', 220);
+  }
+
+  // 21. LIVE DEMO & GITHUB LINK DISCOVERY
+  const linkDiscoveryPhrases = [
+    'live demo',
+    'live demos',
+    'live link',
+    'live links',
+    'live url',
+    'live urls',
+    'live site',
+    'live websites',
+    'deployed',
+    'hosted',
+    'try his apps',
+    'try his projects',
+    'github links',
+    'github repos',
+    'source code',
+    'repositories',
+    'project links'
+  ];
+  for (const phrase of linkDiscoveryPhrases) {
+    if (hasPhrase(normalized, phrase) || hasWord(normalized, phrase)) {
+      addScore('project_links', 110);
+    }
+  }
+  if (
+    (hasWord(normalized, 'demo') || hasWord(normalized, 'demos') || hasWord(normalized, 'links') || hasWord(normalized, 'urls')) &&
+    (hasWord(normalized, 'project') || hasWord(normalized, 'projects') || hasWord(normalized, 'app') || hasWord(normalized, 'apps') || hasWord(normalized, 'live') || hasWord(normalized, 'all'))
+  ) {
+    addScore('project_links', 110);
+  }
+
+  // 22. THANKS, GOODBYES & ASSISTANT INFO
+  const thanksPhrases = [
+    'thank you',
+    'thanks',
+    'thank u',
+    'thx',
+    'much appreciated',
+    'appreciate it',
+    'grateful',
+    'നന്ദി',
+    'धन्यवाद',
+    'gracias',
+    'merci',
+    'danke',
+    'obrigado'
+  ];
+  for (const phrase of thanksPhrases) {
+    if (hasWord(normalized, phrase) || hasPhrase(normalized, phrase) || normalized.includes(phrase)) {
+      addScore('thanks', 92);
+    }
+  }
+
+  const goodbyePhrases = [
+    'goodbye',
+    'good bye',
+    'bye',
+    'see you',
+    'see ya',
+    'cya',
+    'take care',
+    'talk later',
+    'catch you later',
+    'farewell',
+    'adios',
+    'au revoir',
+    'sayonara'
+  ];
+  for (const phrase of goodbyePhrases) {
+    if (hasWord(normalized, phrase) || hasPhrase(normalized, phrase)) {
+      addScore('goodbye', 95);
+    }
+  }
+
+  const assistantInfoPhrases = [
+    'who is max',
+    'who built max',
+    'who created max',
+    'who made you',
+    'who built you',
+    'who created you',
+    'how does max work',
+    'how do you work',
+    'what is max',
+    'are you an ai',
+    'are you chatgpt'
+  ];
+  for (const phrase of assistantInfoPhrases) {
+    if (hasPhrase(normalized, phrase)) {
+      addScore('assistant_info', 115);
+    }
+  }
+
+  // 23. HELP & COMMANDS
   if (['help', 'commands', 'what can you do', 'options', 'how to use', 'help me'].some(w => normalized === w || hasPhrase(normalized, w))) {
     addScore('help', 85);
   }
 
   return { scores, detectedLang };
+}
+
+function hasLiveDemoUrl(url) {
+  return Boolean(url && !url.includes('example.com'));
+}
+
+const PROJECT_TECH_FILTERS = [
+  { key: 'socket io', label: 'Socket.IO', aliases: ['socket io', 'realtime', 'real time'], matcher: (t) => /socket/i.test(t) },
+  { key: 'material ui', label: 'Material UI', aliases: ['material ui'], matcher: (t) => /material ui/i.test(t) },
+  { key: 'tailwind', label: 'Tailwind CSS', aliases: ['tailwind', 'tailwind css'], matcher: (t) => /tailwind/i.test(t) },
+  { key: 'react router', label: 'React Router', aliases: ['react router'], matcher: (t) => /react router/i.test(t) },
+  { key: 'react bootstrap', label: 'React Bootstrap', aliases: ['react bootstrap', 'bootstrap'], matcher: (t) => /bootstrap/i.test(t) },
+  { key: 'html2canvas', label: 'html2canvas', aliases: ['html2canvas'], matcher: (t) => /html2canvas/i.test(t) },
+  { key: 'jspdf', label: 'jsPDF', aliases: ['jspdf', 'pdf export'], matcher: (t) => /jspdf/i.test(t) },
+  { key: 'multer', label: 'Multer', aliases: ['multer', 'file upload', 'image upload'], matcher: (t) => /multer/i.test(t) },
+  { key: 'mongodb', label: 'MongoDB', aliases: ['mongodb', 'mongo', 'nosql'], matcher: (t) => /mongo/i.test(t) },
+  { key: 'jwt', label: 'JWT', aliases: ['jwt'], matcher: (t) => /jwt/i.test(t) },
+  { key: 'vite', label: 'Vite', aliases: ['vite'], matcher: (t) => /vite/i.test(t) },
+  { key: 'express', label: 'Express.js', aliases: ['express', 'express js'], matcher: (t) => /express/i.test(t) },
+  { key: 'node', label: 'Node.js', aliases: ['node', 'node js'], matcher: (t) => /node/i.test(t) },
+  { key: 'react', label: 'React.js', aliases: ['react', 'react js'], matcher: (t) => /react/i.test(t) }
+];
+
+function detectProjectFilterTech(normalized) {
+  for (const tech of PROJECT_TECH_FILTERS) {
+    for (const alias of tech.aliases) {
+      if (hasWord(normalized, alias) || hasPhrase(normalized, alias)) {
+        return tech;
+      }
+    }
+  }
+  return null;
+}
+
+function findProjectsByTech(techEntry) {
+  if (!techEntry) return [];
+  return aiKnowledge.projects.filter((project) =>
+    project.technologies.some((t) => techEntry.matcher(t))
+  );
+}
+
+function findMatchingGalleryPost(normalized) {
+  const posts = aiKnowledge.gallery || [];
+  for (const post of posts) {
+    const titleNorm = normalizeText(post.title);
+    if (hasPhrase(normalized, titleNorm)) return post;
+    if (post.id.includes('onam') && (hasWord(normalized, 'onam') || hasWord(normalized, 'pookalam') || hasWord(normalized, 'sadya'))) return post;
+    if (post.id.includes('holi') && (hasWord(normalized, 'holi') || hasWord(normalized, 'gulal'))) return post;
+    if (post.id.includes('iftar') && (hasWord(normalized, 'iftar') || hasWord(normalized, 'ramadan'))) return post;
+    if (post.id.includes('halloween') && hasWord(normalized, 'halloween')) return post;
+  }
+  return null;
+}
+
+function hasCompareCue(normalized) {
+  return (
+    hasWord(normalized, 'compare') ||
+    hasWord(normalized, 'comparison') ||
+    hasWord(normalized, 'vs') ||
+    hasWord(normalized, 'versus') ||
+    hasWord(normalized, 'difference') ||
+    hasWord(normalized, 'differences') ||
+    hasPhrase(normalized, 'compare it')
+  );
+}
+
+function hasProjectLinkCue(normalized) {
+  return (
+    hasPhrase(normalized, 'live demo') ||
+    hasPhrase(normalized, 'live link') ||
+    hasPhrase(normalized, 'live url') ||
+    hasPhrase(normalized, 'live site') ||
+    hasPhrase(normalized, 'source code') ||
+    hasWord(normalized, 'demo') ||
+    hasWord(normalized, 'github') ||
+    hasWord(normalized, 'repo') ||
+    hasWord(normalized, 'repository') ||
+    hasWord(normalized, 'link') ||
+    hasWord(normalized, 'url') ||
+    hasPhrase(normalized, 'try it')
+  );
+}
+
+function buildProjectComparisonResponse(projectA, projectB, newContext) {
+  const sharedTech = projectA.technologies.filter((t) =>
+    projectB.technologies.some((other) => other.toLowerCase().includes(t.split('.')[0].toLowerCase()))
+  );
+  const demoStatus = (p) =>
+    hasLiveDemoUrl(p.demo) ? `[Live Demo](${p.demo})` : 'Architecture / Repo Showcase';
+
+  return {
+    text: `### Project Comparison: ${projectA.title} vs ${projectB.title}\n\n• **${projectA.title}** (${projectA.category}): *${projectA.tagline}*\n  **Stack:** ${projectA.technologies.join(', ')}\n  **Metric:** ${projectA.metrics} • **Demo:** ${demoStatus(projectA)}\n\n• **${projectB.title}** (${projectB.category}): *${projectB.tagline}*\n  **Stack:** ${projectB.technologies.join(', ')}\n  **Metric:** ${projectB.metrics} • **Demo:** ${demoStatus(projectB)}\n\n**Shared Technologies:** ${sharedTech.length > 0 ? sharedTech.join(', ') : 'React.js ecosystem'}`,
+    actions: [
+      { type: 'view_project', label: `Inspect "${projectA.title}"`, projectId: projectA.id },
+      { type: 'view_project', label: `Inspect "${projectB.title}"`, projectId: projectB.id }
+    ],
+    followUps: [
+      `Tell me more about ${projectA.title}`,
+      `Tell me more about ${projectB.title}`,
+      'Show me live demo links'
+    ],
+    context: newContext,
+    intent: 'project_compare',
+    confidence: 0.94
+  };
+}
+
+function buildSingleProjectLinksResponse(project, newContext) {
+  const liveLine = hasLiveDemoUrl(project.demo)
+    ? `• **Live Demo:** [Open ${project.title} Live](${project.demo})`
+    : `• **Live Demo:** Currently showcased as an architecture & code project on this portfolio.`;
+  const githubLine = `• **GitHub:** [View Repository](${project.github})`;
+
+  return {
+    text: `### ${project.title} — Links & Access\n\n${liveLine}\n${githubLine}\n\n**Tech Stack:** ${project.technologies.join(', ')}`,
+    actions: [
+      { type: 'view_project', label: `Open "${project.title}" Modal`, projectId: project.id },
+      { type: 'navigate', label: 'View Projects Section', target: 'projects' }
+    ],
+    followUps: [
+      `What database does ${project.title} use?`,
+      `Who worked on ${project.title}?`,
+      'Show all live demo links'
+    ],
+    context: newContext,
+    intent: 'project_links',
+    confidence: 0.95
+  };
 }
 
 /**
@@ -1376,6 +1755,25 @@ function scoreIntents(normalized) {
 function handleProjectFollowup(normalized, project) {
   if (!project) return null;
   const asciiNorm = stripDiacritics(normalized);
+
+  // Follow-up asking for live demo or GitHub link of the active project
+  if (hasProjectLinkCue(asciiNorm)) {
+    const liveLine = hasLiveDemoUrl(project.demo)
+      ? `• **Live Demo:** [Launch ${project.title}](${project.demo})`
+      : `• **Live Demo:** Showcased locally in the portfolio modal (no public live URL listed).`;
+    return {
+      text: `### ${project.title} — Live Demo & Source Links\n\n${liveLine}\n• **GitHub:** [View Source on GitHub](${project.github})`,
+      actions: [
+        { type: 'view_project', label: `Open "${project.title}" Details`, projectId: project.id },
+        { type: 'navigate', label: 'View All Projects', target: 'projects' }
+      ],
+      followUps: [
+        `What technologies did he use for ${project.title}?`,
+        `What database does it use?`,
+        'What other projects has he built?'
+      ]
+    };
+  }
 
   // Question about the project's database
   if (
@@ -1390,14 +1788,14 @@ function handleProjectFollowup(normalized, project) {
     /(डेटाबेस|ഡാറ്റാബേസ്|قواعد البيانات|数据库|データベース|데이터베이스)/.test(normalized)
   ) {
     const dbTechs = project.technologies.filter(t => /mongo|sql|db|store/i.test(t));
-    const dbName = dbTechs.length > 0 ? dbTechs.join(', ') : 'MongoDB';
+    const dbName = dbTechs.length > 0 ? dbTechs.join(', ') : 'client-side state / REST persistence';
     return {
       text: `### ${project.title} — Database Architecture\n\n**${project.title}** uses **${dbName}**.\n\n${
-        project.id === 'smart-salary-tracker'
-          ? 'MongoDB was leveraged with optimized aggregation pipelines for categorizing recurring transactions and calculating monthly savings analytics.'
-          : project.id === 'snaphunt'
-          ? 'MongoDB securely stores indexed facial embeddings, photo metadata, and user access records with high-speed query indexing.'
-          : `${project.title} uses ${dbName} for schema validation and scalable persistence.`
+        project.id === 'skillly-platform'
+          ? 'MongoDB powers multi-role user profiles, counseling bookings, real-time chat records, and job postings.'
+          : project.id === 'aura-handmade'
+          ? 'MongoDB with Mongoose schemas manages User, Product, Category, Cart, Wishlist, Order, Payment, and CustomOrder models.'
+          : `${project.title} leverages ${dbName} for structured schema validation and reliable persistence.`
       }`,
       actions: [
         { type: 'view_project', label: `Open "${project.title}" Details`, projectId: project.id },
@@ -1508,10 +1906,12 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
   const normalized = normalizeText(userQuery);
 
   // Initialize updated context
+  const prevDiscussed = Array.isArray(context?.discussedProjectIds) ? context.discussedProjectIds : [];
   const newContext = {
     lastIntent: context?.lastIntent || null,
     lastMatchedProjectId: context?.lastMatchedProjectId || null,
     lastTopic: context?.lastTopic || null,
+    discussedProjectIds: [...prevDiscussed],
     turnCount: (context?.turnCount || 0) + 1
   };
 
@@ -1534,15 +1934,50 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
 
   const scriptLang = detectScriptLanguage(normalized);
 
-  // 1. Direct Project Entity Matching (Highest Priority)
-  const matchedProject = findMatchingProject(normalized);
-  if (matchedProject) {
+  // 1. Direct Project Entity Matching & Comparison (Highest Priority)
+  const matchedProjects = findMatchingProjects(normalized);
+  if (matchedProjects.length >= 2 && (hasCompareCue(normalized) || matchedProjects.length === 2)) {
+    const [projA, projB] = matchedProjects;
+    newContext.lastMatchedProjectId = projA.id;
+    newContext.lastTopic = 'project';
+    newContext.lastIntent = 'project_compare';
+    newContext.discussedProjectIds = [...new Set([...newContext.discussedProjectIds, projA.id, projB.id])];
+    return withLanguageIntro(buildProjectComparisonResponse(projA, projB, newContext), scriptLang);
+  }
+
+  if (matchedProjects.length === 1) {
+    const matchedProject = matchedProjects[0];
+
+    // Contextual comparison: "Compare it with Book Store"
+    if (
+      hasCompareCue(normalized) &&
+      newContext.lastMatchedProjectId &&
+      newContext.lastMatchedProjectId !== matchedProject.id
+    ) {
+      const prevProject = aiKnowledge.projects.find((p) => p.id === newContext.lastMatchedProjectId);
+      if (prevProject) {
+        newContext.lastMatchedProjectId = matchedProject.id;
+        newContext.lastTopic = 'project';
+        newContext.lastIntent = 'project_compare';
+        newContext.discussedProjectIds = [...new Set([...newContext.discussedProjectIds, matchedProject.id])];
+        return withLanguageIntro(buildProjectComparisonResponse(prevProject, matchedProject, newContext), scriptLang);
+      }
+    }
+
     newContext.lastMatchedProjectId = matchedProject.id;
     newContext.lastTopic = 'project';
+    newContext.discussedProjectIds = [...new Set([...newContext.discussedProjectIds, matchedProject.id])];
+
+    // Direct live demo / GitHub link lookup for a named project
+    if (hasProjectLinkCue(normalized) && !hasPhrase(normalized, 'tell me about')) {
+      newContext.lastIntent = 'project_links';
+      return withLanguageIntro(buildSingleProjectLinksResponse(matchedProject, newContext), scriptLang);
+    }
+
     newContext.lastIntent = 'project_detail';
 
     return withLanguageIntro({
-      text: `### ${matchedProject.title} (${matchedProject.category})\n\n**${matchedProject.tagline}**\n\n${matchedProject.overview}\n\n- **Problem:** ${matchedProject.problem}\n- **Solution:** ${matchedProject.solution}\n- **Tech Stack:** ${matchedProject.technologies.join(', ')}\n- **Key Metric:** ${matchedProject.metrics}\n\nWould you like to open the full project modal or inspect the repository?`,
+      text: `### ${matchedProject.title} (${matchedProject.category})\n\n**${matchedProject.tagline}**\n\n${matchedProject.overview}\n\n- **Problem:** ${matchedProject.problem}\n- **Solution:** ${matchedProject.solution}\n- **Tech Stack:** ${matchedProject.technologies.join(', ')}\n- **Key Metric:** ${matchedProject.metrics}\n${hasLiveDemoUrl(matchedProject.demo) ? `- **Live Demo:** [Open Live App](${matchedProject.demo})\n` : ''}\nWould you like to open the full project modal or inspect the repository?`,
       actions: [
         {
           type: 'view_project',
@@ -1556,6 +1991,7 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
         }
       ],
       followUps: [
+        `Does it have a live demo?`,
         `What database does it use?`,
         `Who worked on ${matchedProject.title}?`,
         "What other projects has he built?"
@@ -1593,7 +2029,7 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
   // Check if confidence is below threshold
   if (topScore < CONFIDENCE_THRESHOLD) {
     return withLanguageIntro({
-      text: `I'm not completely certain about that specific inquiry. As Tinu's local portfolio assistant, I can provide verified details on his **MERN engineering skills**, **full-stack projects**, **internship experience**, **education**, or **contact coordinates**.\n\nTry one of the topics below:`,
+      text: `I'm not completely certain about that specific inquiry. As Tinu's local portfolio assistant, I can provide verified details on his **MERN engineering skills**, **full-stack projects**, **Career Gallery**, **work experience**, **education**, or **contact coordinates**.\n\nTry one of the topics below:`,
       actions: [
         { type: 'navigate', label: 'Explore Projects Gallery', target: 'projects' },
         { type: 'navigate', label: 'View Skills Grid', target: 'skills' },
@@ -1610,6 +2046,59 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
       intent: 'unknown',
       confidence: topScore / 100
     }, responseLang);
+  }
+
+  // 3B. Multi-intent Clause Composition (e.g., "What technologies does he use and how can I contact him?")
+  const SKIP_MULTI_SPLIT = new Set(['capabilities', 'career_change', 'greeting', 'thanks', 'goodbye', 'projects_by_tech', 'project_links', 'assistant_info', 'help']);
+  if (!SKIP_MULTI_SPLIT.has(topIntent) && /\b(?:and|also|plus|as well as)\b|\s*&\s*|\s*,\s*/i.test(normalized)) {
+    const clauses = normalized
+      .split(/\b(?:and|also|plus|as well as)\b|\s*&\s*|\s*,\s*/i)
+      .map((c) => c.trim())
+      .filter((c) => c.length >= 3);
+
+    if (clauses.length >= 2) {
+      const clauseIntents = [];
+      for (const clause of clauses) {
+        const { scores: cScores } = scoreIntents(clause);
+        const [cTop, cScore = 0] = Object.entries(cScores).sort((a, b) => b[1] - a[1])[0] || [];
+        if (
+          cTop &&
+          cScore >= 70 &&
+          !['greeting', 'thanks', 'goodbye', 'help'].includes(cTop) &&
+          !clauseIntents.includes(cTop)
+        ) {
+          clauseIntents.push(cTop);
+        }
+      }
+
+      if (clauseIntents.length >= 2) {
+        const subResponses = clauseIntents.slice(0, 2).map((intentName) =>
+          resolveIntentResponse({ topIntent: intentName, topScore, newContext, normalized, now })
+        );
+        const combinedActions = [];
+        const seenLabels = new Set();
+        for (const sub of subResponses) {
+          for (const act of sub.actions || []) {
+            if (!seenLabels.has(act.label)) {
+              seenLabels.add(act.label);
+              combinedActions.push(act);
+            }
+          }
+        }
+        newContext.lastIntent = 'multi_intent';
+        newContext.lastTopic = clauseIntents[0].split('_')[0];
+
+        return withLanguageIntro({
+          text: subResponses.map((s) => s.text).join('\n\n---\n\n'),
+          actions: combinedActions.slice(0, 4),
+          followUps: subResponses[0]?.followUps || [],
+          context: newContext,
+          intent: 'multi_intent',
+          matchedIntents: clauseIntents.slice(0, 2),
+          confidence: topScore / 100
+        }, responseLang);
+      }
+    }
   }
 
   // Check for ambiguous near-ties between distinct categories (only if top score is moderate < 85)
@@ -2055,9 +2544,187 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
     };
   }
 
+  // PROJECTS BY TECHNOLOGY FILTER
+  if (topIntent === 'projects_by_tech') {
+    const techEntry = detectProjectFilterTech(normalized);
+    const matching = findProjectsByTech(techEntry);
+    const techLabel = techEntry?.label || 'MERN';
+
+    if (matching.length > 0) {
+      if (matching.length === 1) {
+        newContext.lastMatchedProjectId = matching[0].id;
+      }
+      const list = matching
+        .map(
+          (p) =>
+            `• **${p.title}** (${p.category}) — *${p.tagline}* [Stack: ${p.technologies.join(', ')}]${hasLiveDemoUrl(p.demo) ? ` • [Live Demo](${p.demo})` : ''}`
+        )
+        .join('\n');
+
+      return {
+        text: `### Projects Built with ${techLabel}\n\nFound **${matching.length}** ${matching.length === 1 ? 'project' : 'projects'} using **${techLabel}**:\n\n${list}`,
+        actions: [
+          ...matching.slice(0, 2).map((p) => ({
+            type: 'view_project',
+            label: `Inspect "${p.title}"`,
+            projectId: p.id
+          })),
+          { type: 'navigate', label: 'Browse All Projects', target: 'projects' }
+        ],
+        followUps: matching.slice(0, 3).map((p) => `Tell me about ${p.title}`),
+        context: newContext,
+        intent: 'projects_by_tech',
+        confidence: topScore / 100
+      };
+    }
+  }
+
+  // LIVE DEMO & GITHUB LINK DISCOVERY
+  if (topIntent === 'project_links') {
+    const liveProjects = aiKnowledge.projects.filter((p) => hasLiveDemoUrl(p.demo));
+    const lines = liveProjects
+      .map((p) => `• **${p.title}** — [Live Demo](${p.demo}) • [GitHub](${p.github})`)
+      .join('\n');
+
+    return {
+      text: `### Live Demos & GitHub Links\n\nYou can explore **${liveProjects.length} live deployed applications** right now:\n\n${lines}\n\n• **Skillly** — Architecture & code showcase ([GitHub Profile](${aiKnowledge.profile.socials.github}))`,
+      actions: [
+        { type: 'navigate', label: 'Scroll to Projects Gallery', target: 'projects' },
+        { type: 'view_project', label: 'View "Life Drop"', projectId: 'life-drop' }
+      ],
+      followUps: [
+        'Compare Life Drop and Skillly',
+        'Which projects use Material UI?',
+        'Tell me about Aura Handmade'
+      ],
+      context: newContext,
+      intent: 'project_links',
+      confidence: topScore / 100
+    };
+  }
+
+  // CAREER GALLERY & CELEBRATIONS
+  if (topIntent === 'gallery') {
+    const matchedPost = findMatchingGalleryPost(normalized);
+    if (matchedPost) {
+      return {
+        text: `### Career Gallery: ${matchedPost.title}\n\n📅 **${matchedPost.date}** • 📍 **${matchedPost.location}**\n\n${matchedPost.content[0]}\n\n**Highlights:**\n${(matchedPost.highlights || []).map((h) => `• ${h}`).join('\n')}`,
+        actions: [
+          { type: 'navigate_route', label: 'Open Career Gallery', route: '/gallery' }
+        ],
+        followUps: [
+          'Show all Career Gallery updates',
+          'Tell me about his career journey',
+          'Tell me about his experience'
+        ],
+        context: newContext,
+        intent: 'gallery',
+        confidence: topScore / 100
+      };
+    }
+
+    const posts = (aiKnowledge.gallery || [])
+      .map((p) => `• **${p.title}** (${p.date} • ${p.location}) — ${p.images?.length || 0} photos`)
+      .join('\n');
+
+    return {
+      text: `### Career Gallery & Workplace Moments\n\nTinu shares team milestones, project updates, and workplace celebrations from **${aiKnowledge.profile.currentRole.company}** in the Career Gallery:\n\n${posts}`,
+      actions: [
+        { type: 'navigate_route', label: 'Open Career Gallery', route: '/gallery' }
+      ],
+      followUps: [
+        'Tell me about Onam Celebration 2026',
+        'Tell me about Holi Celebration 2026',
+        'Tell me about his career journey'
+      ],
+      context: newContext,
+      intent: 'gallery',
+      confidence: topScore / 100
+    };
+  }
+
+  // JOURNEY & TIMELINE
+  if (topIntent === 'journey') {
+    const milestones = (aiKnowledge.journey || [])
+      .map((m) => `• **${m.year}** — **${m.title}** (*${m.subtitle}*): ${m.highlight}`)
+      .join('\n');
+
+    return {
+      text: `### Career & Education Journey Timeline\n\n${milestones}`,
+      actions: [
+        { type: 'navigate', label: 'View Journey Section', target: 'journey' },
+        { type: 'open_resume', label: 'Open Full Resume (CV)' }
+      ],
+      followUps: [
+        'Tell me about his current role',
+        'Explore his projects',
+        'Show Career Gallery updates'
+      ],
+      context: newContext,
+      intent: 'journey',
+      confidence: topScore / 100
+    };
+  }
+
+  // THANKS
+  if (topIntent === 'thanks') {
+    return {
+      text: `You're very welcome! 😊 Glad I could help. Feel free to ask anything else about Tinu's **projects**, **skills**, **Career Gallery**, or **contact details**!`,
+      actions: [
+        { type: 'navigate', label: 'Explore Projects', target: 'projects' },
+        { type: 'navigate', label: 'Contact Tinu', target: 'contact' }
+      ],
+      followUps: [
+        'Show me live demo links',
+        'Compare Skillly and Aura Handmade',
+        'How can I contact him?'
+      ],
+      context: newContext,
+      intent: 'thanks',
+      confidence: topScore / 100
+    };
+  }
+
+  // GOODBYE
+  if (topIntent === 'goodbye') {
+    return {
+      text: `Goodbye and thanks for visiting Tinu Sunny's portfolio! 👋 Whenever you'd like to collaborate or explore more projects, MAX is right here in the corner.`,
+      actions: [
+        { type: 'navigate', label: 'Send a Message', target: 'contact' },
+        { type: 'open_resume', label: 'Download Resume' }
+      ],
+      followUps: [
+        'How can I contact him?',
+        'Show resume'
+      ],
+      context: newContext,
+      intent: 'goodbye',
+      confidence: topScore / 100
+    };
+  }
+
+  // ASSISTANT INFO
+  if (topIntent === 'assistant_info') {
+    return {
+      text: `### About MAX (Portfolio Assistant)\n\nI'm **MAX**, Tinu Sunny's custom **local natural language engine** running right in your browser with zero external API latency.\n\nI understand **all 7 portfolio projects**, **tech-stack filtering**, **project comparisons**, **live demo & GitHub links**, **Career Gallery updates**, **experience & education**, and **multi-language queries**!`,
+      actions: [
+        { type: 'navigate', label: 'Explore Projects', target: 'projects' },
+        { type: 'navigate_route', label: 'Open Career Gallery', route: '/gallery' }
+      ],
+      followUps: [
+        'Compare Skillly and Life Drop',
+        'Which projects use Socket.IO?',
+        'Show Career Gallery updates'
+      ],
+      context: newContext,
+      intent: 'assistant_info',
+      confidence: topScore / 100
+    };
+  }
+
   // HELP
   return {
-    text: `### MAX Assistant Capabilities\n\nI am a **local, deterministic intelligence engine** running completely inside your browser with zero external API calls.\n\nYou can ask me about:\n1. **Background & Current Role** (*"Tell me about Tinu"*)\n2. **What He Can Build** (*"What kind of applications can Tinu build?"*)\n3. **Projects** (*"Tell me about SnapHunt"* or *"What has he built?"*)\n4. **Tech Stack & Skills** (*"What technologies does he use?"* or *"Tell me about his backend skills"*)\n5. **Experience & Background** (*"Where has he worked?"*)\n6. **Education & Certifications** (*"Where did he study?"*)\n7. **Tech Journal & Learning Lab** (*"Tell me about his blog articles"*)\n8. **Contact & Resume** (*"How can I get in touch?"* or *"Show resume"*)\n9. **Collaborations** (*"How can we collaborate?"*)`,
+    text: `### MAX Assistant Capabilities\n\nI am a **local, deterministic intelligence engine** running completely inside your browser with zero external API calls.\n\nYou can ask me about:\n1. **Background & Current Role** (*"Tell me about Tinu"*)\n2. **What He Can Build** (*"What kind of applications can Tinu build?"*)\n3. **Projects & Comparisons** (*"Tell me about Skillly"* or *"Compare Skillly and Life Drop"*)\n4. **Tech Filtering & Live Links** (*"Which projects use Material UI?"* or *"Show live demo links"*)\n5. **Tech Stack & Skills** (*"What technologies does he use?"* or *"Tell me about his backend skills"*)\n6. **Experience, Journey & Education** (*"Where has he worked?"* or *"Show his journey timeline"*)\n7. **Career Gallery, Tech Journal & Learning Lab** (*"Show Career Gallery"* or *"Tell me about his blog articles"*)\n8. **Contact & Resume** (*"How can I get in touch?"* or *"Show resume"*)`,
     actions: [
       { type: 'navigate', label: 'Explore Projects', target: 'projects' },
       { type: 'navigate', label: 'View Skills', target: 'skills' }

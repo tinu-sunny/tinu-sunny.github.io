@@ -222,6 +222,9 @@ export const TinuAIChatModal = ({
       if (typeof window !== 'undefined' && window.innerWidth < 640) {
         onClose?.();
       }
+    } else if (action.type === 'navigate_route' && action.route) {
+      navigate(action.route);
+      onClose?.();
     } else if (action.type === 'open_resume') {
       onOpenResume?.();
     } else if (action.type === 'view_project' && action.projectId) {

@@ -3,6 +3,7 @@ import { projectsData } from './projects.js';
 import { skillsData } from './skills.js';
 import { journeyData } from './journey.js';
 import { learningLabData, certificationsData, blogData } from './extras.js';
+import { initialGalleryPosts } from './galleryPosts.js';
 
 /**
  * Centralized, verified local knowledge base for Tinu AI.
@@ -43,5 +44,7 @@ export const aiKnowledge = {
 
   certifications: certificationsData,
 
-  blog: blogData
+  blog: blogData,
+
+  gallery: initialGalleryPosts
 };

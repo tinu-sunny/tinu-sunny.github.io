@@ -578,6 +578,171 @@ jobChangeQueries.forEach((query) => {
   );
 });
 
+// 27. Phase 1: Automatic Typo Correction & Synonym Normalization
+const typoQueries = [
+  { q: 'What technolgies does he use?', expected: 'skills_overview' },
+  { q: 'Tell me about his experince', expected: 'experience' },
+  { q: 'What certifcations does he hold?', expected: 'certifications' },
+  { q: 'Show me his resmue', expected: 'resume' },
+  { q: 'Tell me about lifedrp', expected: 'project_detail', projectId: 'life-drop' },
+  { q: 'Tell me about the Salem chruch', expected: 'project_detail', projectId: 'salem-marthoma-church' },
+  { q: 'Does he know tailwindCss and mui?', expected: 'skills_frontend' },
+  { q: 'Does he use nodeJs and expressJs?', expected: 'skills_backend' }
+];
+typoQueries.forEach(({ q, expected, projectId }) => {
+  const res = generateAIResponse(q);
+  assert(res.intent === expected, `Typo/synonym query matched ${expected} for "${q}"`, { intent: res.intent });
+  if (projectId) {
+    assert(res.context.lastMatchedProjectId === projectId, `Typo query matched project ${projectId} for "${q}"`);
+  }
+});
+
+// 28. Phase 2: Complete 7 Projects, Career Gallery & Journey Coverage
+const allSevenProjects = [
+  { q: 'Tell me about Skillly', id: 'skillly-platform' },
+  { q: 'Tell me about Life Drop', id: 'life-drop' },
+  { q: 'Tell me about Book Store', id: 'book-store' },
+  { q: 'Tell me about Salem Mar Thoma Church Portal', id: 'salem-marthoma-church' },
+  { q: 'Tell me about Aura Handmade', id: 'aura-handmade' },
+  { q: 'Tell me about Resume Builder', id: 'resume-builder' },
+  { q: 'Tell me about Tic-Tac-Toe Game Zone', id: 'tic-tac-toe-game' }
+];
+allSevenProjects.forEach(({ q, id }) => {
+  const res = generateAIResponse(q);
+  assert(
+    res.intent === 'project_detail' && res.context.lastMatchedProjectId === id,
+    `All-7-projects check matched ${id} for "${q}"`,
+    { intent: res.intent, id: res.context.lastMatchedProjectId }
+  );
+});
+
+const galleryOverview = generateAIResponse('Show Career Gallery updates');
+assert(
+  galleryOverview.intent === 'gallery' &&
+    galleryOverview.text.includes('Onam Celebration 2026') &&
+    galleryOverview.text.includes('Holi Celebration 2026') &&
+    galleryOverview.actions.some((a) => a.type === 'navigate_route' && a.route === '/gallery'),
+  'Career Gallery overview lists events and provides /gallery navigation action',
+  { intent: galleryOverview.intent }
+);
+
+const onamGallery = generateAIResponse('Tell me about Onam Celebration 2026');
+assert(
+  onamGallery.intent === 'gallery' && onamGallery.text.includes('Kerala'),
+  'Specific Career Gallery event (Onam) matched cleanly',
+  { intent: onamGallery.intent }
+);
+
+const journeyRes = generateAIResponse('Show his career journey timeline');
+assert(
+  journeyRes.intent === 'journey' &&
+    journeyRes.text.includes('Skyniche Technologies') &&
+    journeyRes.text.includes('Softzane Solutions') &&
+    journeyRes.text.includes('GHSS Thevannoor'),
+  'Journey timeline query returns chronological milestones',
+  { intent: journeyRes.intent }
+);
+
+// 29. Phase 3: Project Comparisons, Live Demo Follow-up, Thanks, Goodbyes, Assistant Info
+const compareRes = generateAIResponse('Compare Skillly and Life Drop');
+assert(
+  compareRes.intent === 'project_compare' &&
+    compareRes.text.includes('Skillly') &&
+    compareRes.text.includes('Life Drop'),
+  'Direct two-project comparison works',
+  { intent: compareRes.intent }
+);
+
+const vsRes = generateAIResponse('Aura Handmade vs Book Store');
+assert(
+  vsRes.intent === 'project_compare' &&
+    vsRes.text.includes('Aura Handmade') &&
+    vsRes.text.includes('Book Store'),
+  'VS comparison syntax works',
+  { intent: vsRes.intent }
+);
+
+const ctxStart = generateAIResponse('Tell me about Life Drop');
+const ctxDemoFollowup = generateAIResponse('Does it have a live demo?', ctxStart.context);
+assert(
+  ctxDemoFollowup.intent === 'project_followup' &&
+    ctxDemoFollowup.text.includes('blood-donor-details-sharing-app.vercel.app'),
+  'Follow-up live demo query resolves active project URL',
+  { intent: ctxDemoFollowup.intent }
+);
+
+const ctxCompareFollowup = generateAIResponse('Compare it with Book Store', ctxStart.context);
+assert(
+  ctxCompareFollowup.intent === 'project_compare' &&
+    ctxCompareFollowup.text.includes('Life Drop') &&
+    ctxCompareFollowup.text.includes('Book Store'),
+  'Contextual project comparison resolves prior project',
+  { intent: ctxCompareFollowup.intent }
+);
+
+['Thank you MAX!', 'Thanks a lot', 'धन्यवाद'].forEach((q) => {
+  const res = generateAIResponse(q);
+  assert(res.intent === 'thanks', `Thanks intent matched for "${q}"`, { intent: res.intent });
+});
+
+['Goodbye', 'Bye, see you later'].forEach((q) => {
+  const res = generateAIResponse(q);
+  assert(res.intent === 'goodbye', `Goodbye intent matched for "${q}"`, { intent: res.intent });
+});
+
+const maxInfo = generateAIResponse('Who is MAX?');
+assert(maxInfo.intent === 'assistant_info', 'Assistant info intent matched for "Who is MAX?"', { intent: maxInfo.intent });
+
+// 30. Phase 4: Tech-Based Project Filtering, Link Discovery, Multi-Intent Queries
+const techFilterCases = [
+  { q: 'Which projects use Socket.IO?', mustInclude: 'Skillly' },
+  { q: 'Show me projects built with Material UI', mustInclude: 'Aura Handmade' },
+  { q: 'Which projects use Tailwind CSS?', mustInclude: 'Salem Mar Thoma Church Portal' },
+  { q: 'Projects built with jsPDF', mustInclude: 'Resume Builder' }
+];
+techFilterCases.forEach(({ q, mustInclude }) => {
+  const res = generateAIResponse(q);
+  assert(
+    res.intent === 'projects_by_tech' && res.text.includes(mustInclude),
+    `Tech filter query "${q}" matched projects_by_tech with ${mustInclude}`,
+    { intent: res.intent }
+  );
+});
+
+const allLinksRes = generateAIResponse('Show me all live demo links');
+assert(
+  allLinksRes.intent === 'project_links' &&
+    allLinksRes.text.includes('hasthkala.vercel.app') &&
+    allLinksRes.text.includes('blood-donor-details-sharing-app.vercel.app'),
+  'Live demo link discovery lists deployed project URLs',
+  { intent: allLinksRes.intent }
+);
+
+const singleLinkRes = generateAIResponse('Live link for Aura Handmade');
+assert(
+  singleLinkRes.intent === 'project_links' && singleLinkRes.text.includes('hasthkala.vercel.app'),
+  'Named project live link query returns direct URL',
+  { intent: singleLinkRes.intent }
+);
+
+const multiRes1 = generateAIResponse('What technologies does he use and how can I contact him?');
+assert(
+  multiRes1.intent === 'multi_intent' &&
+    multiRes1.matchedIntents?.includes('skills_overview') &&
+    multiRes1.matchedIntents?.includes('contact'),
+  'Multi-intent query combines skills_overview and contact',
+  { intent: multiRes1.intent, matched: multiRes1.matchedIntents }
+);
+
+const multiRes2 = generateAIResponse('Tell me about his education and work experience');
+assert(
+  multiRes2.intent === 'multi_intent' &&
+    multiRes2.matchedIntents?.includes('education') &&
+    multiRes2.matchedIntents?.includes('experience'),
+  'Multi-intent query combines education and experience',
+  { intent: multiRes2.intent, matched: multiRes2.matchedIntents }
+);
+
 console.log('\n====================================================');
 console.log(`📊 Test Summary: Total: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`);
 const passRate = ((passed / (passed + failed)) * 100).toFixed(1);
