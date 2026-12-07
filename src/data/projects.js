@@ -1,66 +1,5 @@
 export const projectsData = [
   {
-    id: "smart-salary-tracker",
-    title: "Smart Salary Tracker",
-    tagline: "Track your expenses and manage salary smartly with real-time financial insights.",
-    category: "Full Stack",
-    featured: true,
-    image: "/assets/portfolio_design_reference.jpg", // Graceful fallback / screenshot
-    technologies: ["React", "Node.js", "Express", "MongoDB", "Material UI"],
-    overview: "A personal finance management web application designed to help users track monthly income, categorize daily expenditures, and gain predictive savings advice through visual dashboards.",
-    problem: "Most individuals struggle to visualize cash flow leaks and stay disciplined with budgets without tedious manual spreadsheet entries.",
-    solution: "Engineered an automated categorization system with visual analytics, budget thresholds, and intelligent month-over-month expenditure forecasting.",
-    contribution: [
-      "Built responsive dashboard interfaces with React and Material UI",
-      "Developed secure REST APIs with Node.js and Express",
-      "Integrated MongoDB database with optimized aggregation pipelines",
-      "Implemented location-based spending alerts and budget caps"
-    ],
-    github: "https://github.com",
-    demo: "https://example.com",
-    metrics: "40% faster budget review time"
-  },
-  {
-    id: "snaphunt",
-    title: "SnapHunt",
-    tagline: "AI-based face recognition and rapid photo discovery system.",
-    category: "AI & Security",
-    featured: true,
-    technologies: ["React", "Node.js", "Python", "Face Recognition API", "MongoDB"],
-    overview: "An intelligent event photography management platform that allows participants to find photos of themselves from large galleries using AI facial detection.",
-    problem: "Attendees at large events spend hours sifting through thousands of unorganized gallery photos to find their pictures.",
-    solution: "Created an automated face-indexing pipeline where users upload a single selfie and instantly retrieve all matching event photos.",
-    contribution: [
-      "Designed modern glassmorphic web UI for instant photo search",
-      "Architected backend photo ingestion and indexing workflows",
-      "Connected client queries with Python-based face detection endpoints",
-      "Optimized high-resolution image delivery and secure album storage"
-    ],
-    github: "https://github.com",
-    demo: "https://example.com",
-    metrics: "Sub-second face matching across 5,000+ photos"
-  },
-  {
-    id: "guardian-eye",
-    title: "Guardian Eye",
-    tagline: "Automated image security and video anomaly surveillance system.",
-    category: "AI & Security",
-    featured: true,
-    technologies: ["Python", "OpenCV", "Flask", "React", "Tailwind CSS"],
-    overview: "A computer vision security solution that performs real-time motion detection, unauthorized perimeter intrusion alerting, and facial validation.",
-    problem: "Standard surveillance cameras require active human monitoring and lack proactive instant alerts for intrusion attempts.",
-    solution: "Implemented background subtraction and contour analysis using OpenCV to trigger instant email/webhook alerts with captured frames.",
-    contribution: [
-      "Implemented OpenCV motion tracking and frame capture algorithms",
-      "Built a web-based surveillance control panel in React",
-      "Configured lightweight local video stream processing",
-      "Integrated timestamped intrusion logging and image export"
-    ],
-    github: "https://github.com",
-    demo: "https://example.com",
-    metrics: "Real-time 30 FPS surveillance detection"
-  },
-  {
     id: "skillly-platform",
     title: "Skillly",
     tagline: "Career guidance and professional networking platform connecting students, counselors, institutions, and companies.",
@@ -97,7 +36,7 @@ export const projectsData = [
       "Ensured strong form validation and data consistency across donor records"
     ],
     github: "https://github.com/tinu-sunny",
-    demo: "https://example.com",
+    demo: "https://blood-donor-details-sharing-app.vercel.app/",
     metrics: "Rapid location-based donor search with WhatsApp sharing"
   },
   {
@@ -117,7 +56,7 @@ export const projectsData = [
       "Created intuitive book discovery and catalogue browsing interface"
     ],
     github: "https://github.com/tinu-sunny",
-    demo: "https://example.com",
+    demo: "https://bookapp-tan-kappa.vercel.app/",
     metrics: "Complete end-to-end CRUD and order tracking workflow"
   },
   {
@@ -137,27 +76,67 @@ export const projectsData = [
       "Developed contact and prayer request submission workflows"
     ],
     github: "https://github.com",
-    demo: "https://example.com",
+    demo: "https://salem-mar-thoma-church-ayoor.vercel.app/",
     metrics: "Seamless cross-device access for 500+ parish families"
   },
   {
-    id: "cinematic-portfolio",
-    title: "Cinematic Developer Portfolio",
-    tagline: "Futuristic scroll-animated portfolio showcasing full-stack capabilities.",
+    id: "aura-handmade",
+    title: "Aura Handmade",
+    tagline: "Handmade and customized crafts e-commerce platform with wishlist, cart, online payments, and custom order workflows.",
+    category: "Full Stack",
+    featured: true,
+    technologies: ["React.js", "Material UI", "Node.js", "Express.js", "MongoDB", "JWT", "Multer"],
+    overview: "A full-stack e-commerce web application built for Aura Handmade, featuring category-driven browsing, wishlist and cart management, custom product requests, backend-verified online payments, and a role-based admin dashboard.",
+    problem: "Artisan and customized gift businesses struggle to showcase multi-category handmade collections, handle personalized order specifications, and manage inventory and verified payments in one unified storefront.",
+    solution: "Engineered a modular MERN e-commerce platform with Material UI, Context API state management, Multer multi-image uploads, secure payment verification, and dedicated user and admin dashboards.",
+    contribution: [
+      "Built responsive storefront with Material UI, React Router DOM, Axios, and Context API covering home, shop, category browsing, product details, wishlist, cart, and checkout",
+      "Developed Node.js, Express.js, and MongoDB/Mongoose backend with models for User, Product, Category, Cart, Wishlist, Order, Payment, and CustomOrder",
+      "Implemented JWT and bcrypt role-based authentication, Multer multi-image uploads, and backend payment verification",
+      "Created an Admin Dashboard for product, category, stock, customer, payment, order status, and custom order management"
+    ],
+    github: "https://github.com/tinu-sunny",
+    demo: "https://hasthkala.vercel.app/",
+    metrics: "Full-stack storefront + admin dashboard across 8 craft categories"
+  },
+  {
+    id: "resume-builder",
+    title: "Resume Builder",
+    tagline: "Interactive resume creator with live template preview, saved resume history, and instant PDF export.",
     category: "Web Apps",
     featured: true,
-    technologies: ["React", "Vite", "Tailwind CSS", "Framer Motion", "Lucide Icons"],
-    overview: "An immersive sci-fi-themed digital experience built to showcase projects, skills, and career milestones with smooth scroll interactions and glassmorphic aesthetics.",
-    problem: "Standard developer portfolios often look generic and fail to capture attention or highlight technical craftsmanship.",
-    solution: "Designed a dark-mode cinematic interface with cyan glowing accents, interactive tech graphs, and fluid scroll transitions.",
+    technologies: ["React.js", "Vite", "Material UI", "jsPDF", "html2canvas"],
+    overview: "A streamlined web application that helps users build structured resumes across personal details, education, work experience, and skills with live preview, edit history, and one-click PDF download.",
+    problem: "Creating and updating a clean, consistently formatted resume manually in document editors is time-consuming and prone to layout shifts.",
+    solution: "Built a step-by-step Material UI form workflow paired with real-time resume template rendering, saved history management, and client-side PDF generation via html2canvas and jsPDF.",
     contribution: [
-      "Designed custom glassmorphic components and glowing cyan color scheme",
-      "Integrated Framer Motion for scroll-driven reveals and micro-interactions",
-      "Engineered responsive interactive project filtering and detail modal views",
-      "Optimized asset loading and accessibility with prefers-reduced-motion support"
+      "Built modular React and Material UI forms for personal details, education, experience, and skills",
+      "Implemented real-time resume preview rendering with structured template formatting",
+      "Integrated html2canvas and jsPDF for instant high-resolution PDF export",
+      "Added saved resume history and edit workflows backed by REST API persistence"
     ],
-    github: "https://github.com",
-    demo: "https://example.com",
-    metrics: "High performance 60+ FPS smooth scroll transitions"
+    github: "https://github.com/tinu-sunny",
+    demo: "https://resume-builder-five-sandy.vercel.app/",
+    metrics: "Instant one-click PDF export with live template preview"
+  },
+  {
+    id: "tic-tac-toe-game",
+    title: "Tic-Tac-Toe Game Zone",
+    tagline: "Interactive React Tic-Tac-Toe web game with turn tracking, instant win/draw detection, and round reset.",
+    category: "Web Apps",
+    featured: true,
+    technologies: ["React.js", "Vite", "React Router", "React Bootstrap", "Material UI"],
+    overview: "A responsive browser-based Tic-Tac-Toe game built with React, featuring real-time X/O turn state, automatic win and draw detection, winner announcement popovers, and instant board reset.",
+    problem: "Building a clean, responsive two-player browser game requires deterministic state updates, reliable win-line evaluation, and clear feedback on round outcomes.",
+    solution: "Implemented a 3x3 React state grid checking all eight winning line combinations on each move, paired with React Bootstrap popovers and Material UI layout components.",
+    contribution: [
+      "Engineered interactive 3x3 board state management with alternating X/O turn validation",
+      "Implemented automatic win and draw detection across rows, columns, and diagonals",
+      "Added winner and draw announcement popovers with instant board reset functionality",
+      "Configured client-side routing and responsive UI using React Router, React Bootstrap, and Material UI"
+    ],
+    github: "https://github.com/tinu-sunny",
+    demo: "https://games-khaki-three.vercel.app/",
+    metrics: "Instant turn-by-turn evaluation with zero page reloads"
   }
 ];

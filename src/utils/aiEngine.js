@@ -175,6 +175,39 @@ function findMatchingProject(normalized) {
       }
     }
 
+    if (project.id === 'aura-handmade') {
+      if (
+        hasWord(normalized, 'hasthkala') ||
+        hasPhrase(normalized, 'aura handmade') ||
+        hasPhrase(normalized, 'handmade ecommerce') ||
+        hasPhrase(normalized, 'handmade crafts')
+      ) {
+        return project;
+      }
+    }
+
+    if (project.id === 'resume-builder') {
+      if (
+        hasWord(normalized, 'rbuild') ||
+        hasPhrase(normalized, 'resume builder') ||
+        hasPhrase(normalized, 'resume app') ||
+        hasPhrase(normalized, 'cv builder')
+      ) {
+        return project;
+      }
+    }
+
+    if (project.id === 'tic-tac-toe-game') {
+      if (
+        hasWord(normalized, 'tictactoe') ||
+        hasPhrase(normalized, 'tic tac toe') ||
+        hasPhrase(normalized, 'game zone') ||
+        hasWord(normalized, 'game')
+      ) {
+        return project;
+      }
+    }
+
     if (project.id === 'cinematic-portfolio') {
       if (
         hasPhrase(normalized, 'cinematic portfolio') ||
@@ -1638,7 +1671,7 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
   if (topIntent === 'capabilities') {
     const { currentRole } = aiKnowledge.profile;
     return {
-      text: `### Tinu's Web Development Capabilities & Suitability\n\nTinu is well-suited for modern web development projects and full-stack engineering challenges. He is a **MERN Full-Stack Developer** with verified experience across frontend interfaces and scalable backend architectures:\n\n• **Full-Stack Application Development:** Building end-to-end web applications with **React.js**, **Node.js**, **Express.js**, **RESTful APIs**, **SQL**, and **MongoDB**.\n• **Frontend Engineering:** Proficient in **React.js**, modern **JavaScript (ES6+)**, **Tailwind CSS**, and **Framer Motion** for responsive, seamless user experiences.\n• **Backend & System Architecture:** Experienced in scalable backend systems, RESTful APIs, JWT authentication, role-based access control, and real-time Socket.IO features.\n• **Database Management:** Skilled in **MongoDB** (Mongoose, indexing, aggregation pipelines) and **SQL** relational database management.\n• **Featured Projects:** *Skillly*, *Life Drop*, *Book Store*, *Smart Salary Tracker*, *SnapHunt*, and *Guardian Eye*.\n\nTinu is currently working as a **${currentRole.title}** at **${currentRole.company}**. For technical discussions or potential collaborations, feel free to reach out through the contact form!`,
+      text: `### Tinu's Web Development Capabilities & Suitability\n\nTinu is well-suited for modern web development projects and full-stack engineering challenges. He is a **MERN Full-Stack Developer** with verified experience across frontend interfaces and scalable backend architectures:\n\n• **Full-Stack Application Development:** Building end-to-end web applications with **React.js**, **Node.js**, **Express.js**, **RESTful APIs**, **SQL**, and **MongoDB**.\n• **Frontend Engineering:** Proficient in **React.js**, modern **JavaScript (ES6+)**, **Tailwind CSS**, and **Framer Motion** for responsive, seamless user experiences.\n• **Backend & System Architecture:** Experienced in scalable backend systems, RESTful APIs, JWT authentication, role-based access control, and real-time Socket.IO features.\n• **Database Management:** Skilled in **MongoDB** (Mongoose, indexing, aggregation pipelines) and **SQL** relational database management.\n• **Featured Projects:** *Skillly*, *Life Drop*, *Book Store*, *Salem Mar Thoma Church Portal*, *Aura Handmade*, *Resume Builder*, and *Tic-Tac-Toe Game Zone*.\n\nTinu is currently working as a **${currentRole.title}** at **${currentRole.company}**. For technical discussions or potential collaborations, feel free to reach out through the contact form!`,
       actions: [
         { type: 'navigate', label: 'Explore Verified Projects', target: 'projects' },
         { type: 'navigate', label: 'Inspect Technical Skills', target: 'skills' },
@@ -1647,7 +1680,7 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
       ],
       followUps: [
         "What technologies does he use?",
-        "Tell me about Smart Salary Tracker",
+        "Tell me about Skillly Platform",
         "Tell me about his work experience",
         "How can I contact him?"
       ],
@@ -1744,7 +1777,7 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
       ],
       followUps: [
         "What backend technologies does he use?",
-        "Tell me about Smart Salary Tracker",
+        "Tell me about Life Drop",
         "Explore his projects"
       ],
       context: newContext,
@@ -1804,20 +1837,20 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
       .join('\n');
 
     return {
-      text: `### Featured Projects\n\nTinu has built production-grade full stack and AI-integrated applications:\n\n${projectHighlights}\n\nYou can ask me about any specific project (e.g., *"Tell me about SnapHunt"* or *"Smart Salary Tracker"*), or click below to inspect them.`,
+      text: `### Featured Projects\n\nTinu has built production-grade full stack web applications:\n\n${projectHighlights}\n\nYou can ask me about any specific project (e.g., *"Tell me about Skillly"* or *"Life Drop"*), or click below to inspect them.`,
       actions: [
         { type: 'navigate', label: 'Scroll to Projects Gallery', target: 'projects' },
         {
           type: 'view_project',
-          label: 'View "Smart Salary Tracker"',
-          projectId: 'smart-salary-tracker'
+          label: 'View "Skillly"',
+          projectId: 'skillly-platform'
         }
       ],
       followUps: [
-        "Tell me about Smart Salary Tracker",
-        "Tell me about SnapHunt",
-        "Tell me about Guardian Eye",
-        "Tell me about Skillly Platform"
+        "Tell me about Skillly Platform",
+        "Tell me about Life Drop",
+        "Tell me about Book Store",
+        "Tell me about Salem Mar Thoma Church Portal"
       ],
       context: newContext,
       intent: 'projects_overview',

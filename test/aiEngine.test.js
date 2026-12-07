@@ -261,14 +261,10 @@ projectQueries.forEach((query) => {
 
 // 10. Specific Project Matching
 const specificProjects = [
-  { q: 'Tell me about SnapHunt', id: 'snaphunt' },
-  { q: 'What is Smart Salary Tracker?', id: 'smart-salary-tracker' },
-  { q: 'Can you show me Guardian Eye?', id: 'guardian-eye' },
   { q: 'Tell me about Skillly Platform', id: 'skillly-platform' },
   { q: 'What is the Salem Mar Thoma Church Portal?', id: 'salem-marthoma-church' },
   { q: 'Tell me about the blood donor app', id: 'life-drop' },
-  { q: 'Tell me about the bookstore project', id: 'book-store' },
-  { q: 'Tell me about this portfolio website', id: 'cinematic-portfolio' }
+  { q: 'Tell me about the bookstore project', id: 'book-store' }
 ];
 specificProjects.forEach(({ q, id }) => {
   const res = generateAIResponse(q);
@@ -372,32 +368,32 @@ hireQueries.forEach((query) => {
 console.log('Testing conversational context & pronoun resolution:');
 let conversationContext = {};
 
-// Turn 1: Inquire about SnapHunt
-const turn1 = generateAIResponse('Tell me about SnapHunt', conversationContext);
-assert(turn1.intent === 'project_detail' && turn1.context.lastMatchedProjectId === 'snaphunt', 'Turn 1: Project matched SnapHunt');
+// Turn 1: Inquire about Skillly
+const turn1 = generateAIResponse('Tell me about Skillly Platform', conversationContext);
+assert(turn1.intent === 'project_detail' && turn1.context.lastMatchedProjectId === 'skillly-platform', 'Turn 1: Project matched Skillly');
 conversationContext = turn1.context;
 
 // Turn 2: Follow up with pronoun "its database"
 const turn2 = generateAIResponse('And what about its database?', conversationContext);
 assert(turn2.intent === 'project_followup', 'Turn 2: Follow-up intent matched project_followup');
-assert(turn2.text.includes('SnapHunt') && turn2.text.includes('MongoDB'), 'Turn 2: Follow-up correctly mentioned SnapHunt and MongoDB', { text: turn2.text.slice(0, 100) });
+assert(turn2.text.includes('Skillly') && turn2.text.includes('MongoDB'), 'Turn 2: Follow-up correctly mentioned Skillly and MongoDB', { text: turn2.text.slice(0, 100) });
 conversationContext = turn2.context;
 
 // Turn 3: Follow up "Who worked on it?"
 const turn3 = generateAIResponse('Who worked on it?', conversationContext);
 assert(turn3.intent === 'project_followup', 'Turn 3: Follow-up intent matched project_followup');
-assert(turn3.text.includes('Tinu') && turn3.text.includes('SnapHunt'), 'Turn 3: Follow-up explained Tinu contributions on SnapHunt');
+assert(turn3.text.includes('Tinu') && turn3.text.includes('Skillly'), 'Turn 3: Follow-up explained Tinu contributions on Skillly');
 conversationContext = turn3.context;
 
 // Turn 4: Follow up "Tell me more"
 const turn4 = generateAIResponse('Tell me more', conversationContext);
-assert(turn4.intent === 'project_followup', 'Turn 4: Follow-up deep dive on SnapHunt');
+assert(turn4.intent === 'project_followup', 'Turn 4: Follow-up deep dive on Skillly');
 assert(turn4.text.includes('The Problem') && turn4.text.includes('The Solution'), 'Turn 4: Included problem & solution');
 conversationContext = turn4.context;
 
 // Turn 5: "What other projects has he done?"
 const turn5 = generateAIResponse('What other projects has he done?', conversationContext);
-assert(turn5.text.includes('Other Featured Projects') && turn5.text.includes('Smart Salary Tracker'), 'Turn 5: Listed other projects without repeating current as only one');
+assert(turn5.text.includes('Other Featured Projects') && turn5.text.includes('Life Drop'), 'Turn 5: Listed other projects without repeating current as only one');
 
 // 19. Context Reset Behavior
 const resetContext = { lastIntent: null, lastMatchedProjectId: null, lastTopic: null, turnCount: 0 };
@@ -504,11 +500,11 @@ multilingualQueries.forEach(({ q, expectedIntent, introSnippet }) => {
 });
 
 // Multilingual project follow-up test
-const mlSnap = generateAIResponse('Tell me about SnapHunt');
-const esFollowup = generateAIResponse('¿Qué base de datos usa?', mlSnap.context);
+const mlSkillly = generateAIResponse('Tell me about Skillly Platform');
+const esFollowup = generateAIResponse('¿Qué base de datos usa?', mlSkillly.context);
 assert(
   esFollowup.intent === 'project_followup' && esFollowup.text.includes('MongoDB'),
-  'Multilingual project follow-up resolved SnapHunt database'
+  'Multilingual project follow-up resolved Skillly database'
 );
 
 // 25. Current Status / Career Queries (Must reflect active employment accurately, without employment dates)
