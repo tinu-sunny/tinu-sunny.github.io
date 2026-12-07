@@ -175,14 +175,14 @@ export const SocialEngagementBar = ({ post }) => {
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value)}
               placeholder="Your name (optional)"
-              className="px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none"
+              className="px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none"
             />
             <input
               type="text"
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               placeholder="Share a thought, question, or feedback..."
-              className="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none"
+              className="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none"
             />
           </div>
           <div className="flex justify-end">

@@ -142,7 +142,7 @@ export const AdminDashboardPage = () => {
   };
 
   return (
-    <main className="relative pt-28 pb-24 px-4 sm:px-6 lg:px-8 min-h-screen">
+    <main className="relative pt-28 pb-24 px-4 sm:px-6 lg:px-8 min-h-dvh">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Top Admin Header */}
         <motion.div
@@ -285,7 +285,7 @@ export const AdminDashboardPage = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter managed posts..."
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-900/70 border border-slate-800 focus:border-cyan-400 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none"
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-900/70 border border-slate-800 focus:border-cyan-400 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none"
             />
           </div>
         </div>

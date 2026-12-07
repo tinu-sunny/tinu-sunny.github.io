@@ -116,7 +116,7 @@ export function App() {
 
   return (
     <AuthProvider>
-      <div className="relative min-h-screen bg-[#030712] text-slate-100 selection:bg-cyan-400 selection:text-black">
+      <div className="relative min-h-dvh bg-[#030712] text-slate-100 selection:bg-cyan-400 selection:text-black">
       {/* Scroll Progress Bar */}
       <div className="fixed top-0 left-0 right-0 h-[3px] bg-slate-900 z-50">
         <div
@@ -131,7 +131,7 @@ export function App() {
       <Navbar onOpenResume={() => setResumeOpen(true)} />
 
       {/* Page Routes */}
-      <Suspense fallback={<div className="min-h-screen bg-[#030712]" />}>
+      <Suspense fallback={<div className="min-h-dvh bg-[#030712]" />}>
         <Routes>
           <Route
             path="/"

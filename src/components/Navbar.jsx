@@ -43,10 +43,10 @@ export const Navbar = ({ onOpenResume }) => {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] ${
         scrolled
           ? 'bg-[#030712]/85 backdrop-blur-md border-b border-cyan-500/20 py-3 shadow-lg shadow-black/50'
-          : 'bg-transparent py-5'
+          : 'bg-transparent py-4 sm:py-5'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -134,7 +134,7 @@ export const Navbar = ({ onOpenResume }) => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#030712]/95 backdrop-blur-xl border-b border-cyan-500/20 px-6 py-6 transition-all">
+        <div className="md:hidden bg-[#030712]/95 backdrop-blur-xl border-b border-cyan-500/20 px-6 py-6 max-h-[calc(100dvh-4rem)] overflow-y-auto transition-all">
           <nav className="flex flex-col gap-3">
             {navLinks.map((link) =>
               link.to ? (

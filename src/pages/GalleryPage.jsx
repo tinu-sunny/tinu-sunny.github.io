@@ -58,7 +58,7 @@ export const GalleryPage = () => {
   }, [posts, selectedCategory, savedOnly, searchQuery]);
 
   return (
-    <main className="relative pt-28 pb-24 px-4 sm:px-6 lg:px-8 min-h-screen overflow-hidden">
+    <main className="relative pt-28 pb-24 px-4 sm:px-6 lg:px-8 min-h-dvh overflow-hidden">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <motion.div
@@ -124,7 +124,7 @@ export const GalleryPage = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search updates or #tags..."
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-900/70 border border-slate-800 focus:border-cyan-400 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none"
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-900/70 border border-slate-800 focus:border-cyan-400 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none"
             />
           </div>
         </motion.div>

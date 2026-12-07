@@ -52,15 +52,17 @@ export const useRobotMovement = ({ isChatOpen, isModalOpen = false }) => {
   // 2. Compute safe clamped coordinates for a section waypoint
   const computeWaypointCoords = useCallback(
     (sectionId, index) => {
-      const isMobile = window.innerWidth < 640;
+      const viewportWidth = window.visualViewport?.width || window.innerWidth;
+      const viewportHeight = window.visualViewport?.height || window.innerHeight;
+      const isMobile = viewportWidth < 640;
       const companionWidth = isMobile ? 70 : 88;
       const companionHeight = isMobile ? 106 : 138;
 
       const sectionEl = document.getElementById(sectionId) || document.getElementById('hero');
 
       // Canonical Resting Position: Bottom-Right of viewport
-      const restingX = Math.max(16, window.innerWidth - companionWidth - (isMobile ? 12 : 24));
-      const restingY = Math.max(90, window.innerHeight - companionHeight - (isMobile ? 16 : 24));
+      const restingX = Math.max(16, viewportWidth - companionWidth - (isMobile ? 12 : 24));
+      const restingY = Math.max(90, viewportHeight - companionHeight - (isMobile ? 24 : 24));
 
       // Fallback if section element is not found
       if (!sectionEl) {
@@ -78,11 +80,11 @@ export const useRobotMovement = ({ isChatOpen, isModalOpen = false }) => {
 
       // Safe viewport boundary clamps:
       // - Top: at least 92px (below sticky navbar)
-      // - Bottom: at most innerHeight - companionHeight - 20px (above viewport bottom edge)
+      // - Bottom: at most viewportHeight - companionHeight - 24px (above mobile home indicator / edge)
       // - Left: at least 20px (left gutter)
-      // - Right: at most innerWidth - companionWidth - 20px (right gutter)
-      const maxX = Math.max(20, window.innerWidth - companionWidth - (isMobile ? 12 : 24));
-      const maxY = Math.max(92, window.innerHeight - companionHeight - (isMobile ? 16 : 24));
+      // - Right: at most viewportWidth - companionWidth - 20px (right gutter)
+      const maxX = Math.max(20, viewportWidth - companionWidth - (isMobile ? 12 : 24));
+      const maxY = Math.max(92, viewportHeight - companionHeight - (isMobile ? 24 : 24));
 
       const clampedX = Math.max(20, Math.min(maxX, rawX));
       const clampedY = Math.max(92, Math.min(maxY, rawY));
@@ -178,7 +180,7 @@ export const useRobotMovement = ({ isChatOpen, isModalOpen = false }) => {
     return () => clearInterval(moveCycleTimerRef.current);
   }, [activeSectionId, isChatOpen, isModalOpen, shouldReduceMotion, moveToWaypoint]);
 
-  // 7. Window resize handler
+  // 7. Window & visualViewport resize handler
   useEffect(() => {
     const handleResize = () => {
       const refreshed = computeWaypointCoords(activeSectionId, waypointIndex);
@@ -187,17 +189,25 @@ export const useRobotMovement = ({ isChatOpen, isModalOpen = false }) => {
     };
 
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.visualViewport?.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.visualViewport?.removeEventListener('resize', handleResize);
+    };
   }, [activeSectionId, waypointIndex, computeWaypointCoords]);
 
   // Compute docked canonical bottom-right position when modal or chat is active
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+  const viewportWidth =
+    typeof window !== 'undefined' ? window.visualViewport?.width || window.innerWidth : 0;
+  const viewportHeight =
+    typeof window !== 'undefined' ? window.visualViewport?.height || window.innerHeight : 0;
+  const isMobile = typeof window !== 'undefined' && viewportWidth < 640;
   const companionWidth = isMobile ? 70 : 88;
   const companionHeight = isMobile ? 106 : 138;
 
   const dockedPosition = {
-    x: typeof window !== 'undefined' ? Math.max(16, window.innerWidth - companionWidth - (isMobile ? 12 : 24)) : 0,
-    y: typeof window !== 'undefined' ? Math.max(90, window.innerHeight - companionHeight - (isMobile ? 16 : 24)) : 0
+    x: typeof window !== 'undefined' ? Math.max(16, viewportWidth - companionWidth - (isMobile ? 12 : 24)) : 0,
+    y: typeof window !== 'undefined' ? Math.max(90, viewportHeight - companionHeight - (isMobile ? 24 : 24)) : 0
   };
 
   const activePosition = isChatOpen || isModalOpen ? dockedPosition : coords;

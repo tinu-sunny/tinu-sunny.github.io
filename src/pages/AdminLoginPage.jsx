@@ -57,7 +57,7 @@ export const AdminLoginPage = () => {
   };
 
   return (
-    <main className="relative min-h-screen pt-28 pb-20 px-4 sm:px-6 flex items-center justify-center overflow-hidden">
+    <main className="relative min-h-dvh pt-28 pb-20 px-4 sm:px-6 flex items-center justify-center overflow-hidden">
       <div className="w-full max-w-md space-y-6">
         <Link
           to="/gallery"
@@ -115,7 +115,7 @@ export const AdminLoginPage = () => {
                   onChange={(e) => setUsername(e.target.value)}
                   disabled={isSubmitting}
                   placeholder="Enter admin username"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-sm text-white placeholder-slate-500 focus:outline-none transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none transition-colors"
                 />
               </div>
             </div>
@@ -137,7 +137,7 @@ export const AdminLoginPage = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={isSubmitting}
                   placeholder="Enter password"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-sm text-white placeholder-slate-500 focus:outline-none transition-colors"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none transition-colors"
                 />
                 <button
                   type="button"

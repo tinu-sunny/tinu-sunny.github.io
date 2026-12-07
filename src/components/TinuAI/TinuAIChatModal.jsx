@@ -126,13 +126,20 @@ export const TinuAIChatModal = ({
     }
   }, [messages, isTyping, isOpen]);
 
-  // Focus input when modal opens
+  // Focus input when modal opens on desktop/fine-pointer devices (avoid auto-opening mobile keyboard)
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => {
+      const isDesktopPointer =
+        typeof window !== 'undefined' &&
+        window.innerWidth >= 640 &&
+        (!window.matchMedia || window.matchMedia('(pointer: fine)').matches);
+      if (!isDesktopPointer) return;
+      const timer = setTimeout(() => {
         inputRef.current?.focus();
       }, 200);
+      return () => clearTimeout(timer);
     }
+    return undefined;
   }, [isOpen]);
 
   // Handle ESC key to close
@@ -249,7 +256,7 @@ export const TinuAIChatModal = ({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
         transition={{ duration: shouldReduceMotion ? 0.15 : 0.25, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed z-40 top-16 bottom-3 inset-x-3 sm:top-[85px] sm:bottom-6 sm:inset-x-auto sm:right-6 sm:w-[410px] sm:max-h-[calc(100vh-110px)] flex flex-col rounded-3xl bg-[#030914]/95 border border-cyan-500/40 shadow-[0_0_50px_rgba(0,0,0,0.85),0_0_30px_rgba(0,240,255,0.25)] backdrop-blur-2xl overflow-hidden font-sans"
+        className="fixed z-40 top-[max(4rem,env(safe-area-inset-top))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 sm:top-[85px] sm:bottom-6 sm:inset-x-auto sm:right-6 sm:w-[410px] sm:max-h-[calc(100dvh-110px)] flex flex-col rounded-3xl bg-[#030914]/95 border border-cyan-500/40 shadow-[0_0_50px_rgba(0,0,0,0.85),0_0_30px_rgba(0,240,255,0.25)] backdrop-blur-2xl overflow-hidden font-sans"
         role="dialog"
         aria-label="Tinu AI Chat Assistant"
         aria-modal="true"
@@ -437,7 +444,7 @@ export const TinuAIChatModal = ({
               onKeyDown={handleKeyDown}
               disabled={isTyping}
               placeholder="Ask about Tinu's projects, stack, or experience..."
-              className="flex-1 bg-transparent px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none"
+              className="flex-1 bg-transparent px-3 py-2 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none"
             />
 
             <button
@@ -451,7 +458,8 @@ export const TinuAIChatModal = ({
           </form>
 
           <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 mt-2 px-1">
-            <span>Enter to send • Shift+Enter for newline</span>
+            <span className="hidden sm:inline">Enter to send • Shift+Enter for newline</span>
+            <span className="sm:hidden">Tap send to ask MAX</span>
             <span className="text-cyan-500/60">Deterministic rule engine</span>
           </div>
         </div>

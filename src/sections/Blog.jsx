@@ -60,7 +60,7 @@ export const Blog = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="flex items-center justify-center gap-2 mb-10"
+          className="flex flex-wrap items-center justify-center gap-2 mb-10"
         >
           {['All', 'Development', 'Data', 'Security'].map((tag) => (
             <button

@@ -381,7 +381,7 @@ export const Contact = ({ onOpenResume }) => {
                         placeholder="John Doe"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className={`w-full bg-slate-900/80 border rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-all ${
+                        className={`w-full bg-slate-900/80 border rounded-xl px-4 py-3 text-base sm:text-sm text-white placeholder-slate-600 focus:outline-none transition-all ${
                           errors.name
                             ? 'border-rose-500 focus:border-rose-400'
                             : 'border-slate-800 focus:border-cyan-400 focus:shadow-[0_0_15px_rgba(0,240,255,0.2)]'
@@ -404,7 +404,7 @@ export const Contact = ({ onOpenResume }) => {
                         placeholder="john@example.com"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className={`w-full bg-slate-900/80 border rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-all ${
+                        className={`w-full bg-slate-900/80 border rounded-xl px-4 py-3 text-base sm:text-sm text-white placeholder-slate-600 focus:outline-none transition-all ${
                           errors.email
                             ? 'border-rose-500 focus:border-rose-400'
                             : 'border-slate-800 focus:border-cyan-400 focus:shadow-[0_0_15px_rgba(0,240,255,0.2)]'
@@ -428,7 +428,7 @@ export const Contact = ({ onOpenResume }) => {
                       placeholder="Project collaboration / Inquiry"
                       value={formData.subject}
                       onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                      className={`w-full bg-slate-900/80 border rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-all ${
+                      className={`w-full bg-slate-900/80 border rounded-xl px-4 py-3 text-base sm:text-sm text-white placeholder-slate-600 focus:outline-none transition-all ${
                         errors.subject
                           ? 'border-rose-500 focus:border-rose-400'
                           : 'border-slate-800 focus:border-cyan-400 focus:shadow-[0_0_15px_rgba(0,240,255,0.2)]'
@@ -451,7 +451,7 @@ export const Contact = ({ onOpenResume }) => {
                       placeholder="Share details about your project or inquiry..."
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      className={`w-full bg-slate-900/80 border rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-all resize-none ${
+                      className={`w-full bg-slate-900/80 border rounded-xl px-4 py-3 text-base sm:text-sm text-white placeholder-slate-600 focus:outline-none transition-all resize-none ${
                         errors.message
                           ? 'border-rose-500 focus:border-rose-400'
                           : 'border-slate-800 focus:border-cyan-400 focus:shadow-[0_0_15px_rgba(0,240,255,0.2)]'

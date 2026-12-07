@@ -122,7 +122,7 @@ export const Skills = () => {
           </div>
 
           {/* Interactive MERN Node Graph with animated SVG laser connectors */}
-          <div className="relative w-full max-w-2xl mx-auto h-72 sm:h-96 flex items-center justify-center">
+          <div className="relative w-full max-w-2xl mx-auto h-80 sm:h-96 flex items-center justify-center">
             {/* SVG Connecting laser lines */}
             <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 400">
               <circle cx="200" cy="200" r="120" fill="none" stroke="rgba(0,240,255,0.15)" strokeWidth="1.5" strokeDasharray="4 6" />
@@ -173,9 +173,9 @@ export const Skills = () => {
               whileInView={{ scale: 1, opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="relative z-20 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-cyan-950 via-slate-900 to-black border-2 border-cyan-400 flex flex-col items-center justify-center shadow-[0_0_35px_rgba(0,240,255,0.5)] cursor-default select-none"
+              className="relative z-20 w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-cyan-950 via-slate-900 to-black border-2 border-cyan-400 flex flex-col items-center justify-center shadow-[0_0_35px_rgba(0,240,255,0.5)] cursor-default select-none"
             >
-              <span className="font-heading text-lg sm:text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-blue-400">
+              <span className="font-heading text-sm sm:text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-blue-400">
                 MERN
               </span>
               <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest">
@@ -188,7 +188,7 @@ export const Skills = () => {
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setActiveMernNode('React')}
-              className={`absolute top-2 sm:top-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center p-3 sm:p-4 rounded-2xl transition-all duration-300 cursor-pointer ${
+              className={`absolute top-2 sm:top-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center px-2.5 py-2 sm:p-4 rounded-2xl transition-all duration-300 cursor-pointer ${
                 activeMernNode === 'React'
                   ? 'bg-cyan-950 border-2 border-cyan-400 shadow-[0_0_20px_rgba(0,240,255,0.7)] scale-105'
                   : 'bg-slate-900/80 border border-cyan-500/30 hover:border-cyan-400'
@@ -203,7 +203,7 @@ export const Skills = () => {
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setActiveMernNode('Node.js')}
-              className={`absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center p-3 sm:p-4 rounded-2xl transition-all duration-300 cursor-pointer ${
+              className={`absolute right-0.5 sm:right-6 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center px-2.5 py-2 sm:p-4 rounded-2xl transition-all duration-300 cursor-pointer ${
                 activeMernNode === 'Node.js'
                   ? 'bg-emerald-950 border-2 border-emerald-400 shadow-[0_0_20px_rgba(34,197,94,0.7)] scale-105'
                   : 'bg-slate-900/80 border border-emerald-500/30 hover:border-emerald-400'
@@ -218,7 +218,7 @@ export const Skills = () => {
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setActiveMernNode('MongoDB')}
-              className={`absolute bottom-2 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center p-3 sm:p-4 rounded-2xl transition-all duration-300 cursor-pointer ${
+              className={`absolute bottom-2 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center px-2.5 py-2 sm:p-4 rounded-2xl transition-all duration-300 cursor-pointer ${
                 activeMernNode === 'MongoDB'
                   ? 'bg-teal-950 border-2 border-teal-400 shadow-[0_0_20px_rgba(20,184,166,0.7)] scale-105'
                   : 'bg-slate-900/80 border border-teal-500/30 hover:border-teal-400'
@@ -233,7 +233,7 @@ export const Skills = () => {
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setActiveMernNode('Express.js')}
-              className={`absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center p-3 sm:p-4 rounded-2xl transition-all duration-300 cursor-pointer ${
+              className={`absolute left-0.5 sm:left-6 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center px-2.5 py-2 sm:p-4 rounded-2xl transition-all duration-300 cursor-pointer ${
                 activeMernNode === 'Express.js'
                   ? 'bg-sky-950 border-2 border-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.7)] scale-105'
                   : 'bg-slate-900/80 border border-sky-500/30 hover:border-sky-400'

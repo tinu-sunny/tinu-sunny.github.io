@@ -224,7 +224,7 @@ export const PostEditorModal = ({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto"
+        className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto"
         role="dialog"
         aria-modal="true"
         aria-label={initialPost ? 'Edit career post' : 'Create career post'}
@@ -235,7 +235,7 @@ export const PostEditorModal = ({
           exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.96, y: 16 }}
           transition={{ duration: shouldReduceMotion ? 0 : 0.25 }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl glass-card border-2 border-cyan-500/40 bg-gradient-to-b from-slate-900 via-slate-950 to-black p-6 sm:p-8 shadow-[0_0_50px_rgba(0,240,255,0.25)] my-auto"
+          className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto rounded-3xl glass-card border-2 border-cyan-500/40 bg-gradient-to-b from-slate-900 via-slate-950 to-black p-4 sm:p-8 shadow-[0_0_50px_rgba(0,240,255,0.25)] my-auto"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-cyan-500/20">
             <div>
@@ -423,7 +423,7 @@ export const PostEditorModal = ({
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   placeholder="e.g. Launched a new full-stack feature at Skyniche"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-sm text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-base sm:text-sm text-white focus:outline-none"
                 />
               </div>
 
@@ -435,7 +435,7 @@ export const PostEditorModal = ({
                   <select
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-sm text-white focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-base sm:text-sm text-white focus:outline-none"
                   >
                     {GALLERY_CATEGORIES.filter((c) => c !== 'All').map((cat) => (
                       <option key={cat} value={cat}>
@@ -453,7 +453,7 @@ export const PostEditorModal = ({
                     value={form.date}
                     onChange={(e) => setForm({ ...form, date: e.target.value })}
                     placeholder="March 2026"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-sm text-white focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-base sm:text-sm text-white focus:outline-none"
                   />
                 </div>
                 <div>
@@ -465,7 +465,7 @@ export const PostEditorModal = ({
                     value={form.location}
                     onChange={(e) => setForm({ ...form, location: e.target.value })}
                     placeholder="Kochi, Kerala"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-sm text-white focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-base sm:text-sm text-white focus:outline-none"
                   />
                 </div>
               </div>
@@ -479,7 +479,7 @@ export const PostEditorModal = ({
                   value={form.contentText}
                   onChange={(e) => setForm({ ...form, contentText: e.target.value })}
                   placeholder="Share your update, technical learnings, and story..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-sm text-white focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-base sm:text-sm text-white focus:outline-none"
                 />
               </div>
 
@@ -493,7 +493,7 @@ export const PostEditorModal = ({
                     value={form.highlightsText}
                     onChange={(e) => setForm({ ...form, highlightsText: e.target.value })}
                     placeholder="Built REST APIs with Express&#10;Optimized SQL queries"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-xs sm:text-sm text-white focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-base sm:text-sm text-white focus:outline-none"
                   />
                 </div>
                 <div>
@@ -505,7 +505,7 @@ export const PostEditorModal = ({
                     value={form.tagsText}
                     onChange={(e) => setForm({ ...form, tagsText: e.target.value })}
                     placeholder="MERN, ReactJS, CareerUpdate"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-xs sm:text-sm text-white focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-400 text-base sm:text-sm text-white focus:outline-none"
                   />
                 </div>
               </div>
@@ -564,14 +564,14 @@ export const PostEditorModal = ({
                           value={img.src}
                           onChange={(e) => handleImageChange(idx, 'src', e.target.value)}
                           placeholder="/assets/... or https://..."
-                          className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                          className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-base sm:text-xs text-white focus:border-cyan-400 focus:outline-none"
                         />
                         <input
                           type="text"
                           value={img.caption}
                           onChange={(e) => handleImageChange(idx, 'caption', e.target.value)}
                           placeholder="Image caption (optional)"
-                          className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                          className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-base sm:text-xs text-white focus:border-cyan-400 focus:outline-none"
                         />
                       </div>
                       {form.images.length > 1 && (

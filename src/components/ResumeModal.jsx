@@ -4,6 +4,7 @@ import {
   X, 
   Download, 
   FileText,
+  ExternalLink,
   Mail, 
   MapPin, 
   Printer 
@@ -66,7 +67,7 @@ export const ResumeModal = ({ onClose }) => {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/85 backdrop-blur-xl"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto bg-black/85 backdrop-blur-xl"
       onClick={onClose}
     >
       <motion.div 
@@ -74,20 +75,20 @@ export const ResumeModal = ({ onClose }) => {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.94, y: shouldReduceMotion ? 0 : 20 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="print-area relative w-full max-w-5xl rounded-3xl glass-card border-2 border-cyan-500/40 shadow-[0_0_60px_rgba(0,240,255,0.3)] p-6 sm:p-8 my-auto overflow-hidden text-left bg-gradient-to-b from-slate-900 via-slate-950 to-black"
+        className="print-area relative w-full max-w-5xl rounded-3xl glass-card border-2 border-cyan-500/40 shadow-[0_0_60px_rgba(0,240,255,0.3)] p-4 sm:p-8 my-auto overflow-hidden text-left bg-gradient-to-b from-slate-900 via-slate-950 to-black"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-cyan-400 border border-slate-700 transition-all z-20 cursor-pointer"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-cyan-400 border border-slate-700 transition-all z-20 cursor-pointer"
           aria-label="Close Resume"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header (Panel 11) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-cyan-500/20 mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 sm:pb-6 border-b border-cyan-500/20 mb-5 sm:mb-6 pr-10 sm:pr-12">
           <div>
             <span className="text-xs font-mono text-cyan-400 uppercase tracking-widest block mb-1">
               Curriculum Vitae
@@ -151,16 +152,60 @@ export const ResumeModal = ({ onClose }) => {
         </div>
 
         {/* Tab Content Display */}
-        <div className={`overflow-y-auto pr-2 text-sm text-slate-300 ${activeTab === 'CV Document (PDF)' ? 'h-[65vh] min-h-[480px]' : 'max-h-[60vh] space-y-6'}`}>
+        <div className={`overflow-y-auto pr-1 sm:pr-2 text-sm text-slate-300 ${activeTab === 'CV Document (PDF)' ? 'sm:h-[65dvh] sm:min-h-[480px]' : 'max-h-[60dvh] space-y-6'}`}>
           {activeTab === 'CV Document (PDF)' && (
-            <div className="w-full h-full min-h-[480px] rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-950 flex flex-col relative shadow-[0_0_30px_rgba(0,0,0,0.8)]">
-              <iframe
-                id="resume-pdf-frame"
-                src="/assets/tinu__Sunny.pdf#toolbar=1&view=FitH"
-                title="Tinu Sunny CV"
-                className="w-full h-full min-h-[480px] border-0 rounded-2xl bg-slate-900"
-              />
-            </div>
+            <>
+              {/* Mobile fallback: iOS Safari & Android Chrome do not reliably scroll inline PDF iframes */}
+              <div className="flex sm:hidden flex-col items-center text-center gap-4 p-6 rounded-2xl border border-cyan-500/30 bg-slate-950/90">
+                <div className="w-14 h-14 rounded-2xl bg-cyan-950/80 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shadow-[0_0_20px_rgba(0,240,255,0.2)]">
+                  <FileText className="w-7 h-7" />
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="font-heading text-base font-bold text-white">
+                    Resume PDF Ready
+                  </h3>
+                  <p className="text-xs text-slate-400 leading-relaxed max-w-xs">
+                    Mobile browsers view PDFs best in your native viewer, or you can browse the interactive resume tabs below.
+                  </p>
+                </div>
+                <div className="flex flex-col w-full gap-2.5 pt-1">
+                  <a
+                    href="/assets/tinu__Sunny.pdf"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-heading text-xs font-bold uppercase tracking-wider bg-cyan-400 hover:bg-cyan-300 text-black shadow-[0_0_15px_rgba(0,240,255,0.4)]"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    <span>Open PDF in Viewer</span>
+                  </a>
+                  <a
+                    href="/assets/tinu__Sunny.pdf"
+                    download="Tinu_Sunny_Resume.pdf"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-mono text-xs uppercase tracking-wider bg-slate-900 border border-cyan-500/40 text-cyan-300"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Download PDF</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('Overview')}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-mono text-xs uppercase tracking-wider bg-slate-900/60 border border-slate-700 text-slate-300 cursor-pointer"
+                  >
+                    <span>Switch to Interactive View</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Desktop / Tablet inline PDF iframe */}
+              <div className="hidden sm:flex w-full h-full min-h-[480px] rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-950 flex-col relative shadow-[0_0_30px_rgba(0,0,0,0.8)]">
+                <iframe
+                  id="resume-pdf-frame"
+                  src="/assets/tinu__Sunny.pdf#toolbar=1&view=FitH"
+                  title="Tinu Sunny CV"
+                  className="w-full h-full min-h-[480px] border-0 rounded-2xl bg-slate-900"
+                />
+              </div>
+            </>
           )}
           {activeTab === 'Overview' && (
             <div className="space-y-6">

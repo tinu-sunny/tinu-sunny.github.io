@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { useState, useEffect, Suspense, lazy } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { RobotAvatar } from './RobotAvatar';
 
@@ -22,6 +22,19 @@ const TinuModelViewer3D = lazy(() =>
  * - 'interacting': Welcoming speech & open-palm gesture
  * - 'thinking': Hand near chin / contemplative posture during AI generation
  */
+function isMobileDeviceOrViewport() {
+  if (typeof window === 'undefined') return false;
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+  const isTouchMac =
+    typeof navigator !== 'undefined' &&
+    navigator.platform === 'MacIntel' &&
+    navigator.maxTouchPoints > 1;
+  const isMobileOS =
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
+    isTouchMac;
+  return isMobileOS || window.innerWidth < 640;
+}
+
 export const TinuDigitalClone = ({
   size = null,
   isWalking = false,
@@ -38,7 +51,16 @@ export const TinuDigitalClone = ({
   const [hasImageError, setHasImageError] = useState(false);
   const [is3DModelLoaded, setIs3DModelLoaded] = useState(false);
   const [is3DModelFailed, setIs3DModelFailed] = useState(false);
-  const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [, setIsImageLoaded] = useState(false);
+  const [isMobileRobotOnly, setIsMobileRobotOnly] = useState(isMobileDeviceOrViewport);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobileRobotOnly(isMobileDeviceOrViewport());
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Derive animation state
   const currentAnimationState = explicitState || (
@@ -53,20 +75,20 @@ export const TinuDigitalClone = ({
       : 'idle'
   );
 
-  // Preload fallback character image asset once
+  // Preload fallback character image asset once (skip on iOS/Android where only RobotAvatar is shown)
   useEffect(() => {
-    if (!avatarImage) return;
+    if (!avatarImage || isMobileRobotOnly || fallbackToRobot) return;
     const img = new Image();
     img.src = avatarImage;
     img.onload = () => setIsImageLoaded(true);
     img.onerror = () => setHasImageError(true);
-  }, [avatarImage]);
+  }, [avatarImage, isMobileRobotOnly, fallbackToRobot]);
 
-  // Graceful fallback to SVG RobotAvatar if requested or both 3D and image fail
-  if (fallbackToRobot || (hasImageError && is3DModelFailed)) {
+  // Show only the SVG RobotAvatar on iOS/Android, if requested, or if both 3D and image fail
+  if (isMobileRobotOnly || fallbackToRobot || (hasImageError && is3DModelFailed)) {
     return (
       <RobotAvatar
-        size={50}
+        size={size || 54}
         isWalking={isWalking}
         isHappy={isHappy || isGreeting}
         facingLeft={facingLeft}

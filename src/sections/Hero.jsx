@@ -39,7 +39,7 @@ export const Hero = ({ onExploreWork, onOpenResume }) => {
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center justify-center pt-24 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden cyber-grid"
+      className="relative min-h-dvh flex items-center justify-center pt-24 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden cyber-grid"
     >
       {/* Background ambient lighting orbs with subtle pulsing */}
       <motion.div

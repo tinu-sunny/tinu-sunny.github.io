@@ -187,7 +187,7 @@ export const GalleryPostPage = () => {
 
   if (isLoading && !post) {
     return (
-      <main className="pt-32 pb-24 px-4 sm:px-6 lg:px-8 min-h-screen flex items-center justify-center">
+      <main className="pt-32 pb-24 px-4 sm:px-6 lg:px-8 min-h-dvh flex items-center justify-center">
         <div className="glass-panel rounded-2xl border border-cyan-500/30 px-6 py-5 flex items-center gap-3 text-cyan-300 font-mono text-xs uppercase tracking-wider">
           <Loader2 className="w-4 h-4 animate-spin" />
           <span>Loading post...</span>
@@ -198,7 +198,7 @@ export const GalleryPostPage = () => {
 
   if (!post) {
     return (
-      <main className="pt-32 pb-24 px-4 sm:px-6 lg:px-8 min-h-screen flex items-center justify-center">
+      <main className="pt-32 pb-24 px-4 sm:px-6 lg:px-8 min-h-dvh flex items-center justify-center">
         <div className="glass-panel rounded-3xl p-8 sm:p-10 max-w-md w-full text-center border border-cyan-500/30 space-y-5">
           <h1 className="font-heading text-xl sm:text-2xl font-bold text-white">
             Post Not Found
@@ -219,7 +219,7 @@ export const GalleryPostPage = () => {
   }
 
   return (
-    <main className="relative pt-28 pb-24 px-4 sm:px-6 lg:px-8 min-h-screen">
+    <main className="relative pt-28 pb-24 px-4 sm:px-6 lg:px-8 min-h-dvh overflow-x-clip">
       <div className="max-w-5xl mx-auto space-y-8">
         {/* Public Navigation Bar */}
         <div className="flex items-center justify-between">
