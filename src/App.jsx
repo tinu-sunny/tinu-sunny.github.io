@@ -13,6 +13,7 @@ import { Blog } from './sections/Blog';
 import { Contact } from './sections/Contact';
 import { Footer } from './components/Footer';
 import { TinuAILauncher } from './components/TinuAI/TinuAILauncher';
+import { TinuAIComingSoonModal } from './components/TinuAI/TinuAIComingSoonModal';
 const ProjectModal = lazy(() =>
   import('./components/ProjectModal').then((m) => ({ default: m.ProjectModal }))
 );
@@ -160,18 +161,23 @@ export function App() {
         </AnimatePresence>
       </Suspense>
 
-      {/* Tinu AI Standalone Assistant */}
+      {/* Tinu AI Standalone Assistant (Coming Soon while chat is closed) */}
       <TinuAILauncher
         isOpen={aiChatOpen}
         isModalOpen={Boolean(selectedProject || resumeOpen)}
         isThinking={isAiThinking}
+        isComingSoon={true}
         onToggle={() => setAiChatOpen((prev) => !prev)}
         onAskPrompt={(prompt) => {
           setPendingAiPrompt(prompt);
           setAiChatOpen(true);
         }}
       />
-      <Suspense fallback={null}>
+      <TinuAIComingSoonModal
+        isOpen={aiChatOpen}
+        onClose={() => setAiChatOpen(false)}
+      />
+      {/* <Suspense fallback={null}>
         <TinuAIChatModal
           isOpen={aiChatOpen}
           onClose={() => setAiChatOpen(false)}
@@ -181,7 +187,7 @@ export function App() {
           pendingPrompt={pendingAiPrompt}
           onConsumePendingPrompt={() => setPendingAiPrompt(null)}
         />
-      </Suspense>
+      </Suspense> */}
     </div>
   );
 }

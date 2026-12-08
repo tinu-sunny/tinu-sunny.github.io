@@ -56,7 +56,14 @@ const TypewriterMessage = ({ text = '', onComplete }) => {
  * - Gentle floating while idle with smooth hover scaling.
  * - Entire character container is interactive and opens the Tinu AI chat modal.
  */
-export const TinuAILauncher = ({ isOpen, onToggle, onAskPrompt, isModalOpen = false, isThinking = false }) => {
+export const TinuAILauncher = ({
+  isOpen,
+  onToggle,
+  onAskPrompt,
+  isModalOpen = false,
+  isThinking = false,
+  isComingSoon = false
+}) => {
   const shouldReduceMotion = useReducedMotion();
   const [isHovered, setIsHovered] = useState(false);
 
@@ -77,6 +84,10 @@ export const TinuAILauncher = ({ isOpen, onToggle, onAskPrompt, isModalOpen = fa
     isChatOpen: isOpen,
     isModalOpen,
     onOpenChat: () => {
+      if (isComingSoon) {
+        onToggle?.();
+        return;
+      }
       const starterQuery = SECTION_STARTER_QUERIES[activeSectionId];
       if (onAskPrompt && starterQuery) {
         onAskPrompt(starterQuery);
@@ -86,9 +97,34 @@ export const TinuAILauncher = ({ isOpen, onToggle, onAskPrompt, isModalOpen = fa
     }
   });
 
-  // Dynamic positioning logic for speech bubble relative to viewport
+  const bubbleMessage = isComingSoon
+    ? 'It will be available soon'
+    : promptMessage || 'Hey! Need any help? 👋';
+
   const isRightHalf = coords.x > (typeof window !== 'undefined' ? window.innerWidth / 2 : 600);
   const isNearTop = coords.y < 220;
+
+  const bubbleTextNode = shouldReduceMotion ? (
+    <span className="font-mono text-[11px] sm:text-xs text-white font-medium">
+      {bubbleMessage}
+    </span>
+  ) : (
+    <TypewriterMessage key={bubbleMessage} text={bubbleMessage} />
+  );
+
+  const dismissBubbleButton = (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        handleDismiss();
+      }}
+      aria-label={isComingSoon ? 'Dismiss message' : 'Dismiss proactive assistance'}
+      className="text-cyan-400/60 hover:text-white transition-colors p-0.5 rounded cursor-pointer shrink-0"
+    >
+      <X className="w-3.5 h-3.5" />
+    </button>
+  );
 
   return (
     <>
@@ -142,43 +178,35 @@ export const TinuAILauncher = ({ isOpen, onToggle, onAskPrompt, isModalOpen = fa
 
                 {/* Glassmorphic Cyber Hologram Surface */}
                 <div className="relative rounded-2xl bg-[#040e24]/75 backdrop-blur-md border border-cyan-400/40 px-3.5 py-2.5 shadow-[0_0_20px_rgba(0,240,255,0.25)] group-hover/bubble:shadow-[0_0_30px_rgba(0,240,255,0.45)] group-hover/bubble:border-cyan-300 transition-all duration-300">
-                  {/* Holographic Header: Pulsing Online Beacon & AI Name */}
-                  <div className="flex items-center justify-between gap-1.5 mb-1.5">
-                    <div className="flex items-center gap-1.5 text-cyan-300 font-mono text-[9px] font-bold tracking-widest uppercase">
-                      <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-80" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-300 shadow-[0_0_8px_#22d3ee]" />
-                      </span>
-                      <span className="px-1.5 py-0.2 rounded text-[8px] bg-cyan-950/80 border border-cyan-400/30 text-cyan-300 font-normal">
-                        Hey MAX Here
-                      </span>
+                  {/* Holographic Header (hidden in minimal coming-soon mode) */}
+                  {isComingSoon ? (
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-h-[28px] flex items-center">
+                        {bubbleTextNode}
+                      </div>
+                      {dismissBubbleButton}
                     </div>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDismiss();
-                      }}
-                      aria-label="Dismiss proactive assistance"
-                      className="text-cyan-400/60 hover:text-white transition-colors p-0.5 rounded cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-between gap-1.5 mb-1.5">
+                        <div className="flex items-center gap-1.5 text-cyan-300 font-mono text-[9px] font-bold tracking-widest uppercase">
+                          <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-80 bg-cyan-400" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-300 shadow-[0_0_8px_#22d3ee]" />
+                          </span>
+                          <span className="px-1.5 py-0.2 rounded text-[8px] bg-cyan-950/80 border border-cyan-400/30 text-cyan-300 font-normal">
+                            Hey MAX Here
+                          </span>
+                        </div>
+                        {dismissBubbleButton}
+                      </div>
 
-                  {/* Typewriter Animated Speech Dialogue */}
-                  <div className="min-h-[32px] flex items-center mb-1.5">
-                    {shouldReduceMotion ? (
-                      <span className="font-mono text-[11px] sm:text-xs text-white font-medium">
-                        {promptMessage || "Hey! Need any help? 👋"}
-                      </span>
-                    ) : (
-                      <TypewriterMessage
-                        key={promptMessage}
-                        text={promptMessage || "Hey! Need any help? 👋"}
-                      />
-                    )}
-                  </div>
+                      {/* Typewriter Animated Speech Dialogue */}
+                      <div className="min-h-[32px] flex items-center mb-1.5">
+                        {bubbleTextNode}
+                      </div>
+                    </>
+                  )}
 
               
 
@@ -210,9 +238,13 @@ export const TinuAILauncher = ({ isOpen, onToggle, onAskPrompt, isModalOpen = fa
                   isRightHalf ? 'right-0' : 'left-0'
                 } px-3 py-1 rounded-lg bg-cyan-950/95 border border-cyan-500/40 text-cyan-300 text-[10px] font-mono tracking-wider uppercase shadow-lg backdrop-blur-md flex items-center gap-1.5 whitespace-nowrap z-50`}
               >
-                <Compass className="w-3 h-3 text-cyan-400 animate-spin" style={{ animationDuration: '6s' }} />
+                {!isComingSoon && (
+                  <Compass className="w-3 h-3 text-cyan-400 animate-spin" style={{ animationDuration: '6s' }} />
+                )}
                 <span>
-                  {isCelebrating
+                  {isComingSoon
+                    ? 'It will be available soon'
+                    : isCelebrating
                     ? '🎉 Tour Complete!'
                     : `Exploring ${activeSectionName}`}
                 </span>
@@ -233,6 +265,8 @@ export const TinuAILauncher = ({ isOpen, onToggle, onAskPrompt, isModalOpen = fa
             aria-label={
               isOpen
                 ? 'Minimize Tinu AI Assistant'
+                : isComingSoon
+                ? 'It will be available soon'
                 : `Tinu AI Digital Clone exploring ${activeSectionName}. Click to chat.`
             }
             aria-expanded={isOpen}
@@ -240,10 +274,20 @@ export const TinuAILauncher = ({ isOpen, onToggle, onAskPrompt, isModalOpen = fa
               shouldReduceMotion ? '' : 'animate-robot-float'
             }`}
           >
-            {/* Online green indicator badge */}
+            {/* Status indicator badge */}
             <span className="absolute -top-1 -right-1 z-20 flex h-3.5 w-3.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400 border-2 border-black shadow-[0_0_8px_#34d399]" />
+              <span
+                className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                  isComingSoon ? 'bg-amber-400' : 'bg-emerald-400'
+                }`}
+              />
+              <span
+                className={`relative inline-flex rounded-full h-3.5 w-3.5 border-2 border-black ${
+                  isComingSoon
+                    ? 'bg-amber-400 shadow-[0_0_8px_#fbbf24]'
+                    : 'bg-emerald-400 shadow-[0_0_8px_#34d399]'
+                }`}
+              />
             </span>
 
             {/* Prominent Digital Clone Avatar Body */}
@@ -258,11 +302,13 @@ export const TinuAILauncher = ({ isOpen, onToggle, onAskPrompt, isModalOpen = fa
             />
 
             {/* Micro status label below */}
-            <div className="absolute -bottom-2 inset-x-0 flex justify-center z-20">
-              <span className="px-2 py-0.5 rounded-full bg-black/90 border border-cyan-500/40 text-[9px] font-mono text-cyan-300 font-bold tracking-widest uppercase shadow-md">
-                {isOpen ? 'CLOSE' : activeSectionId === 'footer' ? 'DONE' : ''}
-              </span>
-            </div>
+            {!isComingSoon && (isOpen || activeSectionId === 'footer') && (
+              <div className="absolute -bottom-2 inset-x-0 flex justify-center z-20">
+                <span className="px-2 py-0.5 rounded-full bg-black/90 border border-cyan-500/40 text-[9px] font-mono text-cyan-300 font-bold tracking-widest uppercase shadow-md whitespace-nowrap">
+                  {isOpen ? 'CLOSE' : 'DONE'}
+                </span>
+              </div>
+            )}
           </motion.button>
         </motion.div>
       </div>
