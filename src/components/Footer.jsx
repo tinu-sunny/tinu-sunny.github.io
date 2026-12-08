@@ -54,7 +54,7 @@ export const Footer = () => {
             <Link to="/#skills" className="hover:text-cyan-400 transition-colors">Skills</Link>
             <Link to="/#projects" className="hover:text-cyan-400 transition-colors">Projects</Link>
             <Link to="/#journey" className="hover:text-cyan-400 transition-colors">Journey</Link>
-            <Link to="/#lab" className="hover:text-cyan-400 transition-colors">Lab</Link>
+            {/* <Link to="/#lab" className="hover:text-cyan-400 transition-colors">Lab</Link> */}
             {/* <Link to="/#contact" className="hover:text-cyan-400 transition-colors">Contact</Link> */}
           </nav>
 

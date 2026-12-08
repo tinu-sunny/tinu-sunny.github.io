@@ -1,7 +1,7 @@
 export const profile = {
   name: "TINU SUNNY",
   title: "MERN Full-Stack Developer",
-  tagline: "I build web applications that solve real problems and turn ideas into experiences.",
+  // tagline: "I build web applications that solve real problems and turn ideas into experiences.",
   email: "tinusunny04@gmail.com",
   phone: "+91-811-3044-487",
   location: "Kochi, Kerala, India",

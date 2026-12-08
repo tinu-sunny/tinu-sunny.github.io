@@ -23,7 +23,7 @@ export const Navbar = ({ onOpenResume }) => {
     { name: 'Skills', sectionId: 'skills' },
     { name: 'Projects', sectionId: 'projects' },
     { name: 'Journey', sectionId: 'journey' },
-    { name: 'Lab', sectionId: 'lab' },
+    // { name: 'Lab', sectionId: 'lab' },
     // { name: 'Contact', sectionId: 'contact' },
   ];
 

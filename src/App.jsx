@@ -68,8 +68,8 @@ function HomePage({ onOpenResume, onSelectProject }) {
       <Skills />
       <Projects onSelectProject={onSelectProject} />
       <Journey />
-      <LearningLab />
-      <Blog />
+      {/* <LearningLab /> */}
+      {/* <Blog /> */}
       {/* <Contact onOpenResume={onOpenResume} /> */}
     </main>
   );
