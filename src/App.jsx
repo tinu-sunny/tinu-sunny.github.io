@@ -13,21 +13,6 @@ import { Blog } from './sections/Blog';
 import { Contact } from './sections/Contact';
 import { Footer } from './components/Footer';
 import { TinuAILauncher } from './components/TinuAI/TinuAILauncher';
-import { AuthProvider } from './context/AuthContext';
-import { ProtectedAdminRoute } from './components/Auth/ProtectedAdminRoute';
-
-const GalleryPage = lazy(() =>
-  import('./pages/GalleryPage').then((m) => ({ default: m.GalleryPage }))
-);
-const GalleryPostPage = lazy(() =>
-  import('./pages/GalleryPostPage').then((m) => ({ default: m.GalleryPostPage }))
-);
-const AdminLoginPage = lazy(() =>
-  import('./pages/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
-);
-const AdminDashboardPage = lazy(() =>
-  import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
-);
 const ProjectModal = lazy(() =>
   import('./components/ProjectModal').then((m) => ({ default: m.ProjectModal }))
 );
@@ -84,7 +69,7 @@ function HomePage({ onOpenResume, onSelectProject }) {
       <Journey />
       <LearningLab />
       <Blog />
-      <Contact onOpenResume={onOpenResume} />
+      {/* <Contact onOpenResume={onOpenResume} /> */}
     </main>
   );
 }
@@ -96,8 +81,6 @@ export function App() {
   const [pendingAiPrompt, setPendingAiPrompt] = useState(null);
   const [isAiThinking, setIsAiThinking] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
-  const { pathname } = useLocation();
-  const isAdminRoute = pathname.startsWith('/admin');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -115,8 +98,7 @@ export function App() {
   }, []);
 
   return (
-    <AuthProvider>
-      <div className="relative min-h-dvh bg-[#030712] text-slate-100 selection:bg-cyan-400 selection:text-black">
+    <div className="relative min-h-dvh bg-[#030712] text-slate-100 selection:bg-cyan-400 selection:text-black">
       {/* Scroll Progress Bar */}
       <div className="fixed top-0 left-0 right-0 h-[3px] bg-slate-900 z-50">
         <div
@@ -140,17 +122,6 @@ export function App() {
                 onOpenResume={() => setResumeOpen(true)}
                 onSelectProject={(project) => setSelectedProject(project)}
               />
-            }
-          />
-          <Route path="/gallery" element={<GalleryPage />} />
-          <Route path="/gallery/:slug" element={<GalleryPostPage />} />
-          <Route path="/admin/login" element={<AdminLoginPage />} />
-          <Route
-            path="/admin/dashboard"
-            element={
-              <ProtectedAdminRoute>
-                <AdminDashboardPage />
-              </ProtectedAdminRoute>
             }
           />
           <Route
@@ -189,34 +160,29 @@ export function App() {
         </AnimatePresence>
       </Suspense>
 
-      {/* Tinu AI Standalone Assistant (hidden on admin routes) */}
-      {!isAdminRoute && (
-        <>
-          <TinuAILauncher
-            isOpen={aiChatOpen}
-            isModalOpen={Boolean(selectedProject || resumeOpen)}
-            isThinking={isAiThinking}
-            onToggle={() => setAiChatOpen((prev) => !prev)}
-            onAskPrompt={(prompt) => {
-              setPendingAiPrompt(prompt);
-              setAiChatOpen(true);
-            }}
-          />
-          <Suspense fallback={null}>
-            <TinuAIChatModal
-              isOpen={aiChatOpen}
-              onClose={() => setAiChatOpen(false)}
-              onOpenResume={() => setResumeOpen(true)}
-              onSelectProject={(project) => setSelectedProject(project)}
-              onThinkingChange={(thinking) => setIsAiThinking(thinking)}
-              pendingPrompt={pendingAiPrompt}
-              onConsumePendingPrompt={() => setPendingAiPrompt(null)}
-            />
-          </Suspense>
-        </>
-      )}
-      </div>
-    </AuthProvider>
+      {/* Tinu AI Standalone Assistant */}
+      <TinuAILauncher
+        isOpen={aiChatOpen}
+        isModalOpen={Boolean(selectedProject || resumeOpen)}
+        isThinking={isAiThinking}
+        onToggle={() => setAiChatOpen((prev) => !prev)}
+        onAskPrompt={(prompt) => {
+          setPendingAiPrompt(prompt);
+          setAiChatOpen(true);
+        }}
+      />
+      <Suspense fallback={null}>
+        <TinuAIChatModal
+          isOpen={aiChatOpen}
+          onClose={() => setAiChatOpen(false)}
+          onOpenResume={() => setResumeOpen(true)}
+          onSelectProject={(project) => setSelectedProject(project)}
+          onThinkingChange={(thinking) => setIsAiThinking(thinking)}
+          pendingPrompt={pendingAiPrompt}
+          onConsumePendingPrompt={() => setPendingAiPrompt(null)}
+        />
+      </Suspense>
+    </div>
   );
 }
 

@@ -210,25 +210,35 @@ export const ResumeModal = ({ onClose }) => {
           {activeTab === 'Overview' && (
             <div className="space-y-6">
               {/* Profile Card */}
-              <div className="p-6 rounded-2xl bg-slate-900/60 border border-cyan-500/20 flex flex-col sm:flex-row items-center gap-6">
+              <div className="p-6 rounded-2xl bg-slate-900/60 border border-cyan-500/20 flex flex-col sm:flex-row items-center sm:items-start gap-6">
                 <img
-                  src="/assets/tinu_sunny_hero.jpg"
+                  src="/assets/tinu_reference_photo.jpg"
                   alt="Tinu Sunny — MERN Full-Stack Developer"
                   loading="lazy"
                   decoding="async"
-                  className="w-24 h-24 rounded-2xl object-cover object-top border border-cyan-500/40 shadow-[0_0_15px_rgba(0,240,255,0.3)]"
+                  className="w-24 h-24 shrink-0 rounded-2xl object-cover object-top border border-cyan-500/40 shadow-[0_0_15px_rgba(0,240,255,0.3)]"
                 />
-                <div>
-                  <h3 className="font-heading text-xl font-bold text-white mb-1">
-                    {profile.name}
-                  </h3>
+                <div className="text-center sm:text-left">
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 mb-1">
+                    <h3 className="font-heading text-xl font-bold text-white">
+                      {profile.name}
+                    </h3>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono uppercase tracking-wider font-semibold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span>Currently Employed</span>
+                    </span>
+                  </div>
                   <p className="text-cyan-400 font-mono text-xs uppercase tracking-wider mb-2">
                     {profile.title}
                   </p>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-xs text-slate-300 leading-relaxed mb-2">
+                    Currently working as a <strong className="text-white">{profile.currentRole.title}</strong> at{' '}
+                    <strong className="text-cyan-300">{profile.currentRole.company}</strong>, building and maintaining real-world web applications while continuously improving my development skills.
+                  </p>
+                  <p className="text-xs text-slate-400 leading-relaxed">
                     {profile.about.intro}
                   </p>
-                  <div className="flex flex-wrap gap-4 mt-3 text-xs font-mono text-slate-400">
+                  <div className="flex flex-wrap justify-center sm:justify-start gap-4 mt-3 text-xs font-mono text-slate-400">
                     <span className="flex items-center gap-1">
                       <Mail className="w-3.5 h-3.5 text-cyan-400" />
                       {profile.email}

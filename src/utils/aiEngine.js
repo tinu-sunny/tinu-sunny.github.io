@@ -44,7 +44,7 @@ const FUZZY_VOCABULARY = [
   'backend', 'database', 'databases', 'mongodb', 'mongoose', 'javascript',
   'tailwind', 'express', 'material', 'bootstrap', 'socket', 'resume',
   'curriculum', 'contact', 'collaborate', 'collaboration', 'available',
-  'availability', 'capabilities', 'capable', 'suitable', 'gallery',
+  'availability', 'capabilities', 'capable', 'suitable',
   'journey', 'timeline', 'milestones', 'articles', 'journal', 'learning',
   'experiments', 'skyniche', 'luminar', 'softzane', 'skillly', 'lifedrop',
   'bookstore', 'hasthkala', 'salem', 'marthoma', 'tictactoe', 'compare',
@@ -61,12 +61,12 @@ const PROTECTED_WORDS = new Set([
   'building', 'built', 'cannot', 'chocolate', 'clean', 'company', 'companies',
   'cookies', 'could', 'create', 'creating', 'current', 'currently', 'detail',
   'details', 'develop', 'developer', 'developers', 'developing', 'development',
-  'different', 'during', 'email', 'english', 'every', 'explain', 'final',
+  'different', 'during', 'email', 'employed', 'employment', 'english', 'every', 'explain', 'final',
   'first', 'football', 'frame', 'general', 'github', 'great', 'hello',
   'helpful', 'helping', 'history', 'house', 'human', 'index', 'inside',
   'instead', 'into', 'known', 'large', 'later', 'learn', 'leave', 'leaving',
   'letter', 'light', 'local', 'looking', 'making', 'maybe', 'message',
-  'might', 'money', 'morning', 'music', 'never', 'night', 'other', 'others',
+  'might', 'money', 'morning', 'music', 'never', 'night', 'opportunities', 'opportunity', 'other', 'others',
   'paris', 'people', 'phone', 'place', 'planning', 'please', 'point',
   'power', 'pretty', 'price', 'problem', 'public', 'question', 'quick',
   'quite', 'rather', 'reach', 'really', 'relativity', 'right', 'round',
@@ -600,9 +600,9 @@ function matchGreeting(normalized) {
     const matched = entry.substringMatch
       ? normalized.includes(phraseNorm)
       : normalized === phraseNorm ||
-        normalized.startsWith(phraseNorm + ' ') ||
-        normalized.endsWith(' ' + phraseNorm) ||
-        normalized.includes(' ' + phraseNorm + ' ');
+      normalized.startsWith(phraseNorm + ' ') ||
+      normalized.endsWith(' ' + phraseNorm) ||
+      normalized.includes(' ' + phraseNorm + ' ');
 
     if (matched) {
       const remaining = normalized
@@ -1189,7 +1189,15 @@ function scoreIntents(normalized) {
     'is he working',
     'is tinu currently working',
     'is he currently working',
-    'is he employed'
+    'is he employed',
+    'is tinu employed',
+    'is tinu currently employed',
+    'are you currently employed',
+    'are you employed',
+    'currently employed',
+    'employment status',
+    'what is your current status',
+    'what do you do'
   ];
   if (normalized === 'about' || normalized === 'about me' || normalized === 'about tinu' || normalized === 'career' || normalized === 'status') {
     addScore('about', 95);
@@ -1298,6 +1306,14 @@ function scoreIntents(normalized) {
       'where has he worked',
       'where is he working',
       'where is tinu working',
+      'where is he employed',
+      'where is tinu employed',
+      'where is he currently employed',
+      'where is tinu currently employed',
+      'where are you employed',
+      'where are you currently working',
+      'where are you working',
+      'where do you work',
       'current role',
       'current job',
       'industry experience',
@@ -1356,14 +1372,32 @@ function scoreIntents(normalized) {
     addScore('contact', 70);
   }
 
-  // 16. AVAILABILITY & COLLABORATION
+  // 16. AVAILABILITY & EMPLOYMENT STATUS
   const hirePhrases = [
     'hire',
     'hiring',
+    'is tinu available',
+    'is he available',
+    'are you available',
     'available for work',
+    'is he available for work',
+    'is tinu available for work',
+    'are you available for work',
+    'available for immediate employment',
     'availability',
     'open to work',
+    'is he open to work',
+    'are you open to work',
+    'looking for a job',
+    'is he looking for a job',
+    'is tinu looking for a job',
+    'are you looking for a job',
+    'looking for work',
+    'is he looking for work',
     'can i hire him',
+    'can i hire tinu',
+    'can i hire you',
+    'hire you',
     'freelance work',
     'full time role',
     'full time work',
@@ -1371,13 +1405,25 @@ function scoreIntents(normalized) {
     'available for employment',
     'hire him',
     'available',
+    'open to new opportunities',
+    'open to opportunities',
+    'new opportunities',
+    'opportunities',
     'collaborate',
     'collaboration'
   ];
   for (const phrase of hirePhrases) {
     if (hasPhrase(normalized, phrase)) addScore('availability', 85);
   }
-  if (hasWord(normalized, 'hire') || hasWord(normalized, 'available') || hasWord(normalized, 'availability') || hasWord(normalized, 'collaborate') || hasWord(normalized, 'collaboration')) {
+  if (
+    hasWord(normalized, 'hire') ||
+    hasWord(normalized, 'available') ||
+    hasWord(normalized, 'availability') ||
+    hasWord(normalized, 'opportunities') ||
+    hasWord(normalized, 'opportunity') ||
+    hasWord(normalized, 'collaborate') ||
+    hasWord(normalized, 'collaboration')
+  ) {
     addScore('availability', 75);
   }
 
@@ -1454,33 +1500,7 @@ function scoreIntents(normalized) {
     addScore('blog', 80);
   }
 
-  // 18. CAREER GALLERY & CELEBRATIONS
-  const galleryPhrases = [
-    'career gallery',
-    'gallery',
-    'photos',
-    'pictures',
-    'team celebration',
-    'office celebration',
-    'celebrations',
-    'workplace culture',
-    'office memories',
-    'onam',
-    'holi',
-    'iftar',
-    'halloween',
-    'pookalam',
-    'sadya',
-    'gulal',
-    'ramadan'
-  ];
-  for (const phrase of galleryPhrases) {
-    if (hasWord(normalized, phrase) || hasPhrase(normalized, phrase)) {
-      addScore('gallery', 95);
-    }
-  }
-
-  // 19. JOURNEY & TIMELINE MILESTONES
+  // 18. JOURNEY & TIMELINE MILESTONES
   const journeyPhrases = [
     'journey',
     'career journey',
@@ -1660,19 +1680,6 @@ function findProjectsByTech(techEntry) {
   );
 }
 
-function findMatchingGalleryPost(normalized) {
-  const posts = aiKnowledge.gallery || [];
-  for (const post of posts) {
-    const titleNorm = normalizeText(post.title);
-    if (hasPhrase(normalized, titleNorm)) return post;
-    if (post.id.includes('onam') && (hasWord(normalized, 'onam') || hasWord(normalized, 'pookalam') || hasWord(normalized, 'sadya'))) return post;
-    if (post.id.includes('holi') && (hasWord(normalized, 'holi') || hasWord(normalized, 'gulal'))) return post;
-    if (post.id.includes('iftar') && (hasWord(normalized, 'iftar') || hasWord(normalized, 'ramadan'))) return post;
-    if (post.id.includes('halloween') && hasWord(normalized, 'halloween')) return post;
-  }
-  return null;
-}
-
 function hasCompareCue(normalized) {
   return (
     hasWord(normalized, 'compare') ||
@@ -1790,13 +1797,12 @@ function handleProjectFollowup(normalized, project) {
     const dbTechs = project.technologies.filter(t => /mongo|sql|db|store/i.test(t));
     const dbName = dbTechs.length > 0 ? dbTechs.join(', ') : 'client-side state / REST persistence';
     return {
-      text: `### ${project.title} — Database Architecture\n\n**${project.title}** uses **${dbName}**.\n\n${
-        project.id === 'skillly-platform'
+      text: `### ${project.title} — Database Architecture\n\n**${project.title}** uses **${dbName}**.\n\n${project.id === 'skillly-platform'
           ? 'MongoDB powers multi-role user profiles, counseling bookings, real-time chat records, and job postings.'
           : project.id === 'aura-handmade'
-          ? 'MongoDB with Mongoose schemas manages User, Product, Category, Cart, Wishlist, Order, Payment, and CustomOrder models.'
-          : `${project.title} leverages ${dbName} for structured schema validation and reliable persistence.`
-      }`,
+            ? 'MongoDB with Mongoose schemas manages User, Product, Category, Cart, Wishlist, Order, Payment, and CustomOrder models.'
+            : `${project.title} leverages ${dbName} for structured schema validation and reliable persistence.`
+        }`,
       actions: [
         { type: 'view_project', label: `Open "${project.title}" Details`, projectId: project.id },
         { type: 'navigate', label: 'View Database Skills', target: 'skills' }
@@ -2029,7 +2035,7 @@ export function generateAIResponse(userQuery, context = {}, now = new Date()) {
   // Check if confidence is below threshold
   if (topScore < CONFIDENCE_THRESHOLD) {
     return withLanguageIntro({
-      text: `I'm not completely certain about that specific inquiry. As Tinu's local portfolio assistant, I can provide verified details on his **MERN engineering skills**, **full-stack projects**, **Career Gallery**, **work experience**, **education**, or **contact coordinates**.\n\nTry one of the topics below:`,
+      text: `I'm not completely certain about that specific inquiry. As Tinu's local portfolio assistant, I can provide verified details on his **MERN engineering skills**, **full-stack projects**, **work experience**, **education**, or **contact coordinates**.\n\nTry one of the topics below:`,
       actions: [
         { type: 'navigate', label: 'Explore Projects Gallery', target: 'projects' },
         { type: 'navigate', label: 'View Skills Grid', target: 'skills' },
@@ -2185,7 +2191,7 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
     const featuredTitles = aiKnowledge.projects.slice(0, 4).map((p) => p.title).join(', ');
 
     return {
-      text: `Tinu is currently working as a **${currentRole.title}** at **${currentRole.company}**. He focuses on building modern web applications, developing scalable backend systems, and creating seamless frontend experiences.\n\nHe enjoys exploring new technologies, solving real-world engineering challenges, and collaborating on interesting projects — with verified expertise in **React.js**, **MERN development**, **RESTful APIs**, **SQL**, and **MongoDB** (including projects like ${featuredTitles}).\n\nFor professional inquiries, technical discussions, or potential collaborations, feel free to reach out through the contact form! 🚀`,
+      text: `Tinu is currently employed as a **${currentRole.title}** at **${currentRole.company}**. He is not currently available for immediate employment, as he is actively working at the company — focusing on building modern web applications, developing scalable backend systems, and creating seamless frontend experiences.\n\nHis verified technical expertise includes **React.js**, **MERN development**, **RESTful APIs**, **SQL**, and **MongoDB** (including projects like ${featuredTitles}). For technical discussions or professional inquiries, feel free to reach out through the contact form! 🚀`,
       actions: [
         { type: 'navigate', label: 'Read Full About Section', target: 'about' },
         { type: 'navigate', label: 'Explore Projects', target: 'projects' },
@@ -2356,7 +2362,7 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
       .join('\n');
 
     return {
-      text: `### Career & Professional Background\n\nTinu is currently working as a **${current.title}** at **${current.company}**. He focuses on building modern web applications, developing scalable backend systems, and creating seamless frontend experiences.\n\n**Core Technical Expertise:**\n• **React.js** & **MERN Development** (MongoDB, Express.js, React.js, Node.js)\n• **RESTful APIs**, **SQL**, and **MongoDB** database architecture\n\n${pastRoles ? `**Prior Engineering Experience:**\n${pastRoles}\n\n` : ''}For professional inquiries, technical discussions, or potential collaborations, feel free to reach out through the contact form! 🚀`,
+      text: `### Career & Professional Background\n\nTinu is currently employed as a **${current.title}** at **${current.company}**. He is not currently available for immediate employment, as he is actively working at the company on modern web applications, scalable backend systems, and frontend engineering.\n\n**Core Technical Expertise:**\n• **React.js** & **MERN Development** (MongoDB, Express.js, React.js, Node.js)\n• **RESTful APIs**, **SQL**, and **MongoDB** database architecture\n\n${pastRoles ? `**Prior Engineering Experience:**\n${pastRoles}\n\n` : ''}For technical discussions or professional inquiries, feel free to reach out through the contact form! 🚀`,
       actions: [
         { type: 'navigate', label: 'View Career Timeline', target: 'journey' },
         { type: 'navigate', label: 'Contact via Form', target: 'contact' },
@@ -2508,7 +2514,7 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
   if (topIntent === 'career_change') {
     const { currentRole } = aiKnowledge.profile;
     return {
-      text: `Tinu is currently working as a **${currentRole.title}** at **${currentRole.company}**, where he focuses on building modern web applications, developing scalable backend systems, and creating seamless frontend experiences.\n\nI don't speculate on his personal career plans, though he is always glad to connect around **React.js**, **MERN development**, **RESTful APIs**, **SQL**, **MongoDB**, and interesting technical collaborations. Feel free to reach out through the contact form! 🚀`,
+      text: `Tinu is currently employed as a **${currentRole.title}** at **${currentRole.company}**. He is not currently available for immediate employment, as he is actively working at the company.\n\nI don't speculate on his personal career plans, though he is always glad to connect around **React.js**, **MERN development**, **RESTful APIs**, **SQL**, and **MongoDB**. For technical discussions or professional inquiries, feel free to reach out through the contact form! 🚀`,
       actions: [
         { type: 'navigate', label: 'Contact via Form', target: 'contact' },
         { type: 'navigate', label: 'Explore Projects', target: 'projects' }
@@ -2524,11 +2530,11 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
     };
   }
 
-  // AVAILABILITY & COLLABORATION
+  // AVAILABILITY & EMPLOYMENT STATUS
   if (topIntent === 'availability') {
     const { currentRole } = aiKnowledge.profile;
     return {
-      text: `Tinu is currently working as a **${currentRole.title}** at **${currentRole.company}**. He focuses on building modern web applications, developing scalable backend systems, and creating seamless frontend experiences.\n\nHe enjoys exploring new technologies, solving real-world engineering challenges, and collaborating on interesting projects using **React.js**, **MERN development**, **RESTful APIs**, **SQL**, and **MongoDB**. For professional inquiries, technical discussions, or potential collaborations, feel free to reach out through the contact form! 🚀`,
+      text: `Tinu is currently employed as a **${currentRole.title}** at **${currentRole.company}**. He is not currently available for immediate employment, as he is actively working at the company.\n\nFor technical discussions or professional inquiries around **React.js**, **MERN development**, **RESTful APIs**, **SQL**, and **MongoDB**, feel free to reach out through the contact form! 🚀`,
       actions: [
         { type: 'navigate', label: 'Contact via Form', target: 'contact' },
         { type: 'open_resume', label: 'Open Resume' }
@@ -2603,46 +2609,6 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
     };
   }
 
-  // CAREER GALLERY & CELEBRATIONS
-  if (topIntent === 'gallery') {
-    const matchedPost = findMatchingGalleryPost(normalized);
-    if (matchedPost) {
-      return {
-        text: `### Career Gallery: ${matchedPost.title}\n\n📅 **${matchedPost.date}** • 📍 **${matchedPost.location}**\n\n${matchedPost.content[0]}\n\n**Highlights:**\n${(matchedPost.highlights || []).map((h) => `• ${h}`).join('\n')}`,
-        actions: [
-          { type: 'navigate_route', label: 'Open Career Gallery', route: '/gallery' }
-        ],
-        followUps: [
-          'Show all Career Gallery updates',
-          'Tell me about his career journey',
-          'Tell me about his experience'
-        ],
-        context: newContext,
-        intent: 'gallery',
-        confidence: topScore / 100
-      };
-    }
-
-    const posts = (aiKnowledge.gallery || [])
-      .map((p) => `• **${p.title}** (${p.date} • ${p.location}) — ${p.images?.length || 0} photos`)
-      .join('\n');
-
-    return {
-      text: `### Career Gallery & Workplace Moments\n\nTinu shares team milestones, project updates, and workplace celebrations from **${aiKnowledge.profile.currentRole.company}** in the Career Gallery:\n\n${posts}`,
-      actions: [
-        { type: 'navigate_route', label: 'Open Career Gallery', route: '/gallery' }
-      ],
-      followUps: [
-        'Tell me about Onam Celebration 2026',
-        'Tell me about Holi Celebration 2026',
-        'Tell me about his career journey'
-      ],
-      context: newContext,
-      intent: 'gallery',
-      confidence: topScore / 100
-    };
-  }
-
   // JOURNEY & TIMELINE
   if (topIntent === 'journey') {
     const milestones = (aiKnowledge.journey || [])
@@ -2658,7 +2624,7 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
       followUps: [
         'Tell me about his current role',
         'Explore his projects',
-        'Show Career Gallery updates'
+        'How can I contact him?'
       ],
       context: newContext,
       intent: 'journey',
@@ -2669,7 +2635,7 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
   // THANKS
   if (topIntent === 'thanks') {
     return {
-      text: `You're very welcome! 😊 Glad I could help. Feel free to ask anything else about Tinu's **projects**, **skills**, **Career Gallery**, or **contact details**!`,
+      text: `You're very welcome! 😊 Glad I could help. Feel free to ask anything else about Tinu's **projects**, **skills**, **experience**, or **contact details**!`,
       actions: [
         { type: 'navigate', label: 'Explore Projects', target: 'projects' },
         { type: 'navigate', label: 'Contact Tinu', target: 'contact' }
@@ -2706,15 +2672,15 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
   // ASSISTANT INFO
   if (topIntent === 'assistant_info') {
     return {
-      text: `### About MAX (Portfolio Assistant)\n\nI'm **MAX**, Tinu Sunny's custom **local natural language engine** running right in your browser with zero external API latency.\n\nI understand **all 7 portfolio projects**, **tech-stack filtering**, **project comparisons**, **live demo & GitHub links**, **Career Gallery updates**, **experience & education**, and **multi-language queries**!`,
+      text: `### About MAX (Portfolio Assistant)\n\nI'm **MAX**, Tinu Sunny's custom **local natural language engine** running right in your browser with zero external API latency.\n\nI understand **all 7 portfolio projects**, **tech-stack filtering**, **project comparisons**, **live demo & GitHub links**, **experience & education**, and **multi-language queries**!`,
       actions: [
         { type: 'navigate', label: 'Explore Projects', target: 'projects' },
-        { type: 'navigate_route', label: 'Open Career Gallery', route: '/gallery' }
+        { type: 'navigate', label: 'View Skills', target: 'skills' }
       ],
       followUps: [
         'Compare Skillly and Life Drop',
         'Which projects use Socket.IO?',
-        'Show Career Gallery updates'
+        'Show his career journey timeline'
       ],
       context: newContext,
       intent: 'assistant_info',
@@ -2724,7 +2690,7 @@ function resolveIntentResponse({ topIntent, topScore, newContext, normalized, no
 
   // HELP
   return {
-    text: `### MAX Assistant Capabilities\n\nI am a **local, deterministic intelligence engine** running completely inside your browser with zero external API calls.\n\nYou can ask me about:\n1. **Background & Current Role** (*"Tell me about Tinu"*)\n2. **What He Can Build** (*"What kind of applications can Tinu build?"*)\n3. **Projects & Comparisons** (*"Tell me about Skillly"* or *"Compare Skillly and Life Drop"*)\n4. **Tech Filtering & Live Links** (*"Which projects use Material UI?"* or *"Show live demo links"*)\n5. **Tech Stack & Skills** (*"What technologies does he use?"* or *"Tell me about his backend skills"*)\n6. **Experience, Journey & Education** (*"Where has he worked?"* or *"Show his journey timeline"*)\n7. **Career Gallery, Tech Journal & Learning Lab** (*"Show Career Gallery"* or *"Tell me about his blog articles"*)\n8. **Contact & Resume** (*"How can I get in touch?"* or *"Show resume"*)`,
+    text: `### MAX Assistant Capabilities\n\nI am a **local, deterministic intelligence engine** running completely inside your browser with zero external API calls.\n\nYou can ask me about:\n1. **Background & Current Role** (*"Tell me about Tinu"*)\n2. **What He Can Build** (*"What kind of applications can Tinu build?"*)\n3. **Projects & Comparisons** (*"Tell me about Skillly"* or *"Compare Skillly and Life Drop"*)\n4. **Tech Filtering & Live Links** (*"Which projects use Material UI?"* or *"Show live demo links"*)\n5. **Tech Stack & Skills** (*"What technologies does he use?"* or *"Tell me about his backend skills"*)\n6. **Experience, Journey & Education** (*"Where has he worked?"* or *"Show his journey timeline"*)\n7. **Tech Journal & Learning Lab** (*"Tell me about his blog articles"* or *"What is in the learning lab?"*)\n8. **Contact & Resume** (*"How can I get in touch?"* or *"Show resume"*)`,
     actions: [
       { type: 'navigate', label: 'Explore Projects', target: 'projects' },
       { type: 'navigate', label: 'View Skills', target: 'skills' }

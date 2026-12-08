@@ -82,6 +82,32 @@ export const About = ({ onOpenResume }) => {
               {profile.about.subIntro}
             </motion.p>
 
+            {/* Current Employment Highlight */}
+            <motion.div
+              variants={itemVariants}
+              className="p-4 sm:p-5 rounded-2xl bg-slate-900/70 border border-cyan-500/30 shadow-[0_0_20px_rgba(0,240,255,0.1)] space-y-2.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                  </span>
+                  <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-300 font-semibold">
+                    Currently Employed
+                  </span>
+                </div>
+                <span className="text-xs font-mono text-cyan-300 bg-cyan-950/70 border border-cyan-500/30 px-2.5 py-0.5 rounded-md">
+                  {profile.currentRole.title} • {profile.currentRole.company}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Currently working as a{' '}
+                <strong className="text-white font-semibold">{profile.currentRole.title}</strong> at{' '}
+                <strong className="text-cyan-300 font-semibold">{profile.currentRole.company}</strong>, building and maintaining real-world web applications while continuously improving my development skills.
+              </p>
+            </motion.div>
+
             {/* Quick Info Grid */}
             <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2">
               {/* Education Card */}
@@ -197,11 +223,11 @@ export const About = ({ onOpenResume }) => {
               {/* Background mountain / vista effect matching Panel 3 */}
               <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-cyan-500/20">
                 <img
-                  src="/assets/tinu_sunny_original.jpg"
+                  src="/assets/tinu_reference_photo.jpg"
                   alt="Tinu Sunny — MERN Stack Full-Stack Developer"
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover object-center filter brightness-90 contrast-110"
+                  className="w-full h-full object-cover object-top filter brightness-95 contrast-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent"></div>
 

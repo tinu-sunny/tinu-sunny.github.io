@@ -29,7 +29,7 @@ export const SECTION_PROMPTS = {
   ],
   journey: [
     "Explore Tinu's milestones & timeline! 📍",
-    "Ask about his role at Skyniche Technologies! 💼",
+    "Ask about his role at skyniche Technologies! 💼",
     "Curious about his career roadmap? 🗺️"
   ],
   lab: [

@@ -91,10 +91,27 @@ export const Hero = ({ onExploreWork, onOpenResume }) => {
 
           <motion.p
             variants={itemVariants}
-            className="font-heading text-lg sm:text-2xl text-cyan-400 font-medium tracking-wide mb-6"
+            className="font-heading text-lg sm:text-2xl text-cyan-400 font-medium tracking-wide mb-3"
           >
             MERN FULL-STACK DEVELOPER
           </motion.p>
+
+          {/* Current Employment Indicator */}
+          <motion.div
+            variants={itemVariants}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/70 border border-cyan-500/25 backdrop-blur-md mb-5 shadow-[0_0_12px_rgba(0,240,255,0.08)]"
+          >
+            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+            </span>
+            <p className="font-mono text-xs sm:text-sm text-slate-300 leading-snug">
+              Currently working at{' '}
+              <span className="text-cyan-300 font-semibold">
+                {profile.currentRole.company}
+              </span>
+            </p>
+          </motion.div>
 
           <motion.p
             variants={itemVariants}
@@ -118,7 +135,7 @@ export const Hero = ({ onExploreWork, onOpenResume }) => {
               <span>Explore My Work</span>
               <ArrowRight className="w-4 h-4 text-black" />
             </motion.a>
-
+{/* 
             <motion.a
               whileHover={{ scale: shouldReduceMotion ? 1 : 1.04 }}
               whileTap={{ scale: shouldReduceMotion ? 1 : 0.96 }}
@@ -126,7 +143,7 @@ export const Hero = ({ onExploreWork, onOpenResume }) => {
               className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 rounded-xl font-heading text-xs sm:text-sm font-bold tracking-widest uppercase text-cyan-300 bg-slate-900/60 hover:bg-slate-800 border border-cyan-500/40 hover:border-cyan-300 transition-all duration-300 shadow-inner cursor-pointer"
             >
               <span>Contact Me</span>
-            </motion.a>
+            </motion.a> */}
 
             <motion.button
               whileHover={{ scale: shouldReduceMotion ? 1 : 1.04 }}
@@ -226,16 +243,15 @@ export const Hero = ({ onExploreWork, onOpenResume }) => {
             <div className="absolute inset-0 ring-1 ring-inset ring-cyan-400/30 rounded-3xl pointer-events-none"></div>
 
             {/* Cyan bottom badge */}
-            <div className="absolute bottom-4 left-4 right-4 bg-slate-950/85 backdrop-blur-md border border-cyan-500/30 rounded-xl px-4 py-2.5 flex items-center justify-between shadow-lg">
-              <div className="flex items-center gap-2">
-                {/* <Terminal className="w-4 h-4 text-cyan-400" /> */}
-                <span className="font-mono text-xs font-semibold text-slate-200">
-                 ⌁ Developer @ Skyniche Technologies
+            <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 bg-slate-950/85 backdrop-blur-md border border-cyan-500/30 rounded-xl px-3.5 py-2.5 flex flex-col gap-1 shadow-lg">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest flex items-center gap-1.5 font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                  <span>Currently Employed</span>
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                Active
+              <span className="font-mono text-[11px] sm:text-xs font-semibold text-slate-200 leading-snug">
+                {profile.currentRole.title} at {profile.currentRole.company}
               </span>
             </div>
           </motion.div>

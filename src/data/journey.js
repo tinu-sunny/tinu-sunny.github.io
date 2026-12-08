@@ -2,9 +2,9 @@ export const journeyData = [
   {
     year: "March 2026 – Present",
     title: "Junior Full Stack Developer",
-    subtitle: "Skyniche Technologies (Ottapalam, Palakkad)",
+    subtitle: "skyniche Technologies (Ottapalam, Palakkad)",
     description: "Developing and maintaining responsive full-stack web applications using React.js and JavaScript, building backend APIs with Node.js and Express.js, writing SQL queries for relational databases, and implementing CRUD operations.",
-    highlight: "Full-Time Full-Stack Role at Skyniche",
+    highlight: "Full-Time Full-Stack Role at skyniche",
     status: "Current",
     skills: ["React.js", "JavaScript", "Node.js", "Express.js", "SQL", "HTML", "CSS", "REST APIs"]
   },

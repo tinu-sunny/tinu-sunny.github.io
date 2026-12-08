@@ -3,7 +3,6 @@ import { projectsData } from './projects.js';
 import { skillsData } from './skills.js';
 import { journeyData } from './journey.js';
 import { learningLabData, certificationsData, blogData } from './extras.js';
-import { initialGalleryPosts } from './galleryPosts.js';
 
 /**
  * Centralized, verified local knowledge base for Tinu AI.
@@ -27,7 +26,14 @@ export const aiKnowledge = {
     education: profile.education,
     educationList: profile.educationList,
     experienceList: profile.experienceList,
-    availability: `Currently working as a ${profile.currentRole.title} at ${profile.currentRole.company}, focused on building modern web applications, scalable backend systems, React.js, MERN development, RESTful APIs, SQL, and MongoDB. Open to professional inquiries, technical discussions, and collaborations via the contact form.`
+    employment: {
+      company: profile.currentRole.company,
+      role: profile.currentRole.title,
+      status: 'Currently Employed',
+      availableForWork: false,
+      activelyWorking: true
+    },
+    availability: `Tinu is currently employed as a ${profile.currentRole.title} at ${profile.currentRole.company}. He is not currently available for immediate employment, as he is actively working at the company.`
   },
 
   skills: {
@@ -44,7 +50,5 @@ export const aiKnowledge = {
 
   certifications: certificationsData,
 
-  blog: blogData,
-
-  gallery: initialGalleryPosts
+  blog: blogData
 };

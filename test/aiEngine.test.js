@@ -1,5 +1,6 @@
 /* global process */
 import { generateAIResponse, normalizeText } from '../src/utils/aiEngine.js';
+import { aiKnowledge } from '../src/data/aiKnowledge.js';
 
 let passed = 0;
 let failed = 0;
@@ -101,9 +102,9 @@ const atLateNight = new Date(2026, 11, 6, 0, 42); // 12:42 AM
 const morningAtMidnight = generateAIResponse('Good morning!', {}, atLateNight);
 assert(
   morningAtMidnight.intent === 'greeting' &&
-    morningAtMidnight.text.startsWith('Good morning! ☀️') &&
-    morningAtMidnight.text.includes('12:42 AM') &&
-    morningAtMidnight.text.toLowerCase().includes('late night'),
+  morningAtMidnight.text.startsWith('Good morning! ☀️') &&
+  morningAtMidnight.text.includes('12:42 AM') &&
+  morningAtMidnight.text.toLowerCase().includes('late night'),
   'Good morning at 12:42 AM greets back, jokes, and mentions late night',
   { text: morningAtMidnight.text }
 );
@@ -112,8 +113,8 @@ const atMorning = new Date(2026, 11, 6, 9, 15); // 9:15 AM
 const morningOnTime = generateAIResponse('Good morning!', {}, atMorning);
 assert(
   morningOnTime.intent === 'greeting' &&
-    morningOnTime.text.startsWith('Good morning! ☀️') &&
-    !morningOnTime.text.includes("It's actually"),
+  morningOnTime.text.startsWith('Good morning! ☀️') &&
+  !morningOnTime.text.includes("It's actually"),
   'Good morning at 9:15 AM greets warmly without mismatch correction',
   { text: morningOnTime.text }
 );
@@ -122,8 +123,8 @@ const atEvening = new Date(2026, 11, 6, 19, 30); // 7:30 PM
 const afternoonAtEvening = generateAIResponse('Good afternoon', {}, atEvening);
 assert(
   afternoonAtEvening.intent === 'greeting' &&
-    afternoonAtEvening.text.startsWith('Good afternoon! 🌤️') &&
-    afternoonAtEvening.text.toLowerCase().includes('evening'),
+  afternoonAtEvening.text.startsWith('Good afternoon! 🌤️') &&
+  afternoonAtEvening.text.toLowerCase().includes('evening'),
   'Good afternoon at 7:30 PM greets back, jokes, and mentions evening',
   { text: afternoonAtEvening.text }
 );
@@ -131,8 +132,8 @@ assert(
 const eveningAtMorning = generateAIResponse('Good evening', {}, atMorning);
 assert(
   eveningAtMorning.intent === 'greeting' &&
-    eveningAtMorning.text.startsWith('Good evening! 🌆') &&
-    eveningAtMorning.text.toLowerCase().includes('morning'),
+  eveningAtMorning.text.startsWith('Good evening! 🌆') &&
+  eveningAtMorning.text.toLowerCase().includes('morning'),
   'Good evening at 9:15 AM greets back, jokes, and mentions morning',
   { text: eveningAtMorning.text }
 );
@@ -141,8 +142,8 @@ const atAfternoon = new Date(2026, 11, 6, 14, 30); // 2:30 PM
 const nightAtAfternoon = generateAIResponse('Good night', {}, atAfternoon);
 assert(
   nightAtAfternoon.intent === 'greeting' &&
-    nightAtAfternoon.text.startsWith('Good night! 🌙') &&
-    nightAtAfternoon.text.toLowerCase().includes('afternoon'),
+  nightAtAfternoon.text.startsWith('Good night! 🌙') &&
+  nightAtAfternoon.text.toLowerCase().includes('afternoon'),
   'Good night at 2:30 PM greets back, jokes, and mentions afternoon',
   { text: nightAtAfternoon.text }
 );
@@ -151,8 +152,8 @@ const atNight = new Date(2026, 11, 6, 22, 30); // 10:30 PM
 const spanishMorningAtNight = generateAIResponse('¡Buenos días!', {}, atNight);
 assert(
   spanishMorningAtNight.intent === 'greeting' &&
-    spanishMorningAtNight.text.startsWith('Buenos días! ☀️') &&
-    spanishMorningAtNight.text.toLowerCase().includes('night'),
+  spanishMorningAtNight.text.startsWith('Buenos días! ☀️') &&
+  spanishMorningAtNight.text.toLowerCase().includes('night'),
   'Multilingual time greeting (Buenos días) at 10:30 PM greets back and mentions night',
   { text: spanishMorningAtNight.text }
 );
@@ -533,20 +534,20 @@ statusQueries.forEach((query) => {
     { intent: res.intent }
   );
   assert(
-    res.text.includes('Skyniche Technologies') &&
-      res.text.includes('Junior Full Stack Developer') &&
-      !EMPLOYMENT_DATE_PATTERN.test(res.text) &&
-      !DISALLOWED_CAREER_CLAIMS.test(res.text),
+    res.text.includes('skyniche Technologies') &&
+    res.text.includes('Junior Full Stack Developer') &&
+    !EMPLOYMENT_DATE_PATTERN.test(res.text) &&
+    !DISALLOWED_CAREER_CLAIMS.test(res.text),
     `Response states current role/company, omits employment dates, and avoids disallowed claims for "${query}"`,
     { text: res.text }
   );
   assert(
     res.text.includes('React.js') &&
-      res.text.includes('MERN') &&
-      res.text.includes('RESTful APIs') &&
-      res.text.includes('SQL') &&
-      res.text.includes('MongoDB') &&
-      res.text.toLowerCase().includes('contact form'),
+    res.text.includes('MERN') &&
+    res.text.includes('RESTful APIs') &&
+    res.text.includes('SQL') &&
+    res.text.includes('MongoDB') &&
+    res.text.toLowerCase().includes('contact form'),
     `Response highlights verified stack and invites contact form outreach for "${query}"`,
     { text: res.text }
   );
@@ -555,7 +556,7 @@ statusQueries.forEach((query) => {
 // 26. Sensitive Job-Change / Leaving Company Queries (Diplomatic & non-speculative)
 const jobChangeQueries = [
   'Is Tinu planning to switch companies?',
-  'Will he leave Skyniche Technologies?',
+  'Will he leave skyniche Technologies?',
   'Is he looking to change his job?',
   'Does he plan to quit his job?',
   'Is he leaving his current role?'
@@ -568,11 +569,11 @@ jobChangeQueries.forEach((query) => {
     { intent: res.intent }
   );
   assert(
-    res.text.includes('Skyniche Technologies') &&
-      res.text.includes('Junior Full Stack Developer') &&
-      !EMPLOYMENT_DATE_PATTERN.test(res.text) &&
-      !DISALLOWED_CAREER_CLAIMS.test(res.text) &&
-      res.text.toLowerCase().includes('contact form'),
+    res.text.includes('skyniche Technologies') &&
+    res.text.includes('Junior Full Stack Developer') &&
+    !EMPLOYMENT_DATE_PATTERN.test(res.text) &&
+    !DISALLOWED_CAREER_CLAIMS.test(res.text) &&
+    res.text.toLowerCase().includes('contact form'),
     `Job-change response is diplomatic, undated, and directs to contact form for "${query}"`,
     { text: res.text }
   );
@@ -597,7 +598,7 @@ typoQueries.forEach(({ q, expected, projectId }) => {
   }
 });
 
-// 28. Phase 2: Complete 7 Projects, Career Gallery & Journey Coverage
+// 28. Phase 2: Complete 7 Projects & Journey Coverage
 const allSevenProjects = [
   { q: 'Tell me about Skillly', id: 'skillly-platform' },
   { q: 'Tell me about Life Drop', id: 'life-drop' },
@@ -616,29 +617,12 @@ allSevenProjects.forEach(({ q, id }) => {
   );
 });
 
-const galleryOverview = generateAIResponse('Show Career Gallery updates');
-assert(
-  galleryOverview.intent === 'gallery' &&
-    galleryOverview.text.includes('Onam Celebration 2026') &&
-    galleryOverview.text.includes('Holi Celebration 2026') &&
-    galleryOverview.actions.some((a) => a.type === 'navigate_route' && a.route === '/gallery'),
-  'Career Gallery overview lists events and provides /gallery navigation action',
-  { intent: galleryOverview.intent }
-);
-
-const onamGallery = generateAIResponse('Tell me about Onam Celebration 2026');
-assert(
-  onamGallery.intent === 'gallery' && onamGallery.text.includes('Kerala'),
-  'Specific Career Gallery event (Onam) matched cleanly',
-  { intent: onamGallery.intent }
-);
-
 const journeyRes = generateAIResponse('Show his career journey timeline');
 assert(
   journeyRes.intent === 'journey' &&
-    journeyRes.text.includes('Skyniche Technologies') &&
-    journeyRes.text.includes('Softzane Solutions') &&
-    journeyRes.text.includes('GHSS Thevannoor'),
+  journeyRes.text.includes('skyniche Technologies') &&
+  journeyRes.text.includes('Softzane Solutions') &&
+  journeyRes.text.includes('GHSS Thevannoor'),
   'Journey timeline query returns chronological milestones',
   { intent: journeyRes.intent }
 );
@@ -647,8 +631,8 @@ assert(
 const compareRes = generateAIResponse('Compare Skillly and Life Drop');
 assert(
   compareRes.intent === 'project_compare' &&
-    compareRes.text.includes('Skillly') &&
-    compareRes.text.includes('Life Drop'),
+  compareRes.text.includes('Skillly') &&
+  compareRes.text.includes('Life Drop'),
   'Direct two-project comparison works',
   { intent: compareRes.intent }
 );
@@ -656,8 +640,8 @@ assert(
 const vsRes = generateAIResponse('Aura Handmade vs Book Store');
 assert(
   vsRes.intent === 'project_compare' &&
-    vsRes.text.includes('Aura Handmade') &&
-    vsRes.text.includes('Book Store'),
+  vsRes.text.includes('Aura Handmade') &&
+  vsRes.text.includes('Book Store'),
   'VS comparison syntax works',
   { intent: vsRes.intent }
 );
@@ -666,7 +650,7 @@ const ctxStart = generateAIResponse('Tell me about Life Drop');
 const ctxDemoFollowup = generateAIResponse('Does it have a live demo?', ctxStart.context);
 assert(
   ctxDemoFollowup.intent === 'project_followup' &&
-    ctxDemoFollowup.text.includes('blood-donor-details-sharing-app.vercel.app'),
+  ctxDemoFollowup.text.includes('blood-donor-details-sharing-app.vercel.app'),
   'Follow-up live demo query resolves active project URL',
   { intent: ctxDemoFollowup.intent }
 );
@@ -674,8 +658,8 @@ assert(
 const ctxCompareFollowup = generateAIResponse('Compare it with Book Store', ctxStart.context);
 assert(
   ctxCompareFollowup.intent === 'project_compare' &&
-    ctxCompareFollowup.text.includes('Life Drop') &&
-    ctxCompareFollowup.text.includes('Book Store'),
+  ctxCompareFollowup.text.includes('Life Drop') &&
+  ctxCompareFollowup.text.includes('Book Store'),
   'Contextual project comparison resolves prior project',
   { intent: ctxCompareFollowup.intent }
 );
@@ -712,8 +696,8 @@ techFilterCases.forEach(({ q, mustInclude }) => {
 const allLinksRes = generateAIResponse('Show me all live demo links');
 assert(
   allLinksRes.intent === 'project_links' &&
-    allLinksRes.text.includes('hasthkala.vercel.app') &&
-    allLinksRes.text.includes('blood-donor-details-sharing-app.vercel.app'),
+  allLinksRes.text.includes('hasthkala.vercel.app') &&
+  allLinksRes.text.includes('blood-donor-details-sharing-app.vercel.app'),
   'Live demo link discovery lists deployed project URLs',
   { intent: allLinksRes.intent }
 );
@@ -728,8 +712,8 @@ assert(
 const multiRes1 = generateAIResponse('What technologies does he use and how can I contact him?');
 assert(
   multiRes1.intent === 'multi_intent' &&
-    multiRes1.matchedIntents?.includes('skills_overview') &&
-    multiRes1.matchedIntents?.includes('contact'),
+  multiRes1.matchedIntents?.includes('skills_overview') &&
+  multiRes1.matchedIntents?.includes('contact'),
   'Multi-intent query combines skills_overview and contact',
   { intent: multiRes1.intent, matched: multiRes1.matchedIntents }
 );
@@ -737,11 +721,52 @@ assert(
 const multiRes2 = generateAIResponse('Tell me about his education and work experience');
 assert(
   multiRes2.intent === 'multi_intent' &&
-    multiRes2.matchedIntents?.includes('education') &&
-    multiRes2.matchedIntents?.includes('experience'),
+  multiRes2.matchedIntents?.includes('education') &&
+  multiRes2.matchedIntents?.includes('experience'),
   'Multi-intent query combines education and experience',
   { intent: multiRes2.intent, matched: multiRes2.matchedIntents }
 );
+
+// 31. Employment Status Knowledge & Availability Queries
+assert(
+  aiKnowledge.profile.employment?.company === 'skyniche Technologies' &&
+  aiKnowledge.profile.employment?.role === 'Junior Full Stack Developer' &&
+  aiKnowledge.profile.employment?.status === 'Currently Employed' &&
+  aiKnowledge.profile.employment?.availableForWork === false &&
+  aiKnowledge.profile.employment?.activelyWorking === true,
+  'aiKnowledge.profile.employment reflects Currently Employed & not available for immediate employment'
+);
+
+const employmentOpportunityQueries = [
+  'Is Tinu available?',
+  'Is he available for work?',
+  'Is he looking for a job?',
+  'Can I hire him?',
+  'Is he currently working?',
+  'Where is he employed?',
+  'Are you available for work?',
+  'Are you open to work?',
+  'Are you looking for a job?',
+  'Are you currently employed?',
+  'Where are you currently working?',
+  'Can I hire you?'
+];
+employmentOpportunityQueries.forEach((query) => {
+  const res = generateAIResponse(query);
+  assert(
+    ['availability', 'about', 'experience'].includes(res.intent),
+    `Employment/availability query matched valid intent for "${query}"`,
+    { intent: res.intent }
+  );
+  assert(
+    res.text.includes('currently employed as a **Junior Full Stack Developer** at **skyniche Technologies**') &&
+    res.text.includes('not currently available for immediate employment, as he is actively working at the company') &&
+    !DISALLOWED_CAREER_CLAIMS.test(res.text) &&
+    !EMPLOYMENT_DATE_PATTERN.test(res.text),
+    `Response communicates active skyniche employment and non-availability for "${query}"`,
+    { text: res.text }
+  );
+});
 
 console.log('\n====================================================');
 console.log(`📊 Test Summary: Total: ${passed + failed} | Passed: ${passed} | Failed: ${failed}`);

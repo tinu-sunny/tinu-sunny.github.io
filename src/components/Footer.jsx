@@ -55,8 +55,7 @@ export const Footer = () => {
             <Link to="/#projects" className="hover:text-cyan-400 transition-colors">Projects</Link>
             <Link to="/#journey" className="hover:text-cyan-400 transition-colors">Journey</Link>
             <Link to="/#lab" className="hover:text-cyan-400 transition-colors">Lab</Link>
-            <Link to="/gallery" className="hover:text-cyan-400 transition-colors">Gallery</Link>
-            <Link to="/#contact" className="hover:text-cyan-400 transition-colors">Contact</Link>
+            {/* <Link to="/#contact" className="hover:text-cyan-400 transition-colors">Contact</Link> */}
           </nav>
 
           {/* Back to top */}
@@ -77,10 +76,10 @@ export const Footer = () => {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-500">
           <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3 text-center sm:text-left">
             <p>© {currentYear} {profile.name}. All rights reserved.</p>
-            <span className="hidden sm:inline text-slate-700" aria-hidden="true">•</span>
-            <p className="text-slate-400">
+            {/* <span className="hidden sm:inline text-slate-700" aria-hidden="true">•</span> */}
+            {/* <p className="text-slate-400">
               Last Updated: <time dateTime={lastUpdatedIso}>{lastUpdated}</time>
-            </p>
+            </p> */}
           </div>
 
           <div className="flex items-center gap-4">

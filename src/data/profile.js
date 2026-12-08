@@ -46,16 +46,19 @@ export const profile = {
   ],
   currentRole: {
     title: "Junior Full Stack Developer",
-    company: "Skyniche Technologies",
+    company: "skyniche Technologies",
     companyUrl: "https://skyniche.com/",
     period: "March 2026 – Present",
     location: "Ottapalam, Palakkad, Kerala, India",
     employmentType: "Full-time",
+    employmentStatus: "Currently Employed",
+    availableForWork: false,
+    openToOpportunities: true,
     description: "Developing and maintaining responsive full-stack web applications, building backend APIs and integrating frontend components, writing SQL queries for relational databases, and implementing CRUD operations and core application features."
   },
   experienceList: [
     {
-      company: "Skyniche Technologies",
+      company: "skyniche Technologies",
       position: "Junior Full Stack Developer",
       employmentType: "Full-time",
       location: "Ottapalam, Palakkad, Kerala, India",
